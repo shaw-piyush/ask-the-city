@@ -18,6 +18,10 @@ class Settings:
     max_output_tokens: int = 800
     llm_timeout_s: float = 20.0
     query_timeout_s: float = 5.0
+    rate_per_min: int = 10
+    rate_per_day: int = 60
+    daily_llm_call_cap: int = 500
+    cache_entries: int = 1000
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -33,4 +37,9 @@ class Settings:
                 os.environ.get("SNAPSHOT_PATH", DATA_DIR / "snapshot.json")
             ),
             allowed_origins=[o.strip() for o in origins.split(",") if o.strip()],
+            rate_per_min=int(os.environ.get("RATE_PER_MIN", cls.rate_per_min)),
+            rate_per_day=int(os.environ.get("RATE_PER_DAY", cls.rate_per_day)),
+            daily_llm_call_cap=int(
+                os.environ.get("DAILY_LLM_CALL_CAP", cls.daily_llm_call_cap)
+            ),
         )

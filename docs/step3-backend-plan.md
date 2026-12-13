@@ -57,6 +57,8 @@ Errors (all return `{"error": code, "message": human-readable}`):
 | 429 | `rate_limited` | per-IP limit hit |
 | 503 | `daily_cap_reached` | global daily LLM call cap hit; demo buttons still work |
 | 503 | `llm_unavailable` | no API key configured, or provider error/timeout |
+| 503 | `data_unavailable` | the database, schema card or snapshot can't be loaded |
+| 413 | `invalid_question` | request body larger than 4 KB |
 
 `GET /health` returns `{"status": "ok"}` with no DB or LLM call (used to wake the free-tier host).
 

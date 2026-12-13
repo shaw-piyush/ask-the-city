@@ -90,6 +90,8 @@ def test_fake_llm_order_and_calls():
     fake = FakeLLM([a, err, b])
     r = fake.answer("q1", "card")
     assert r == LLMResult(a, TokenUsage(0, 0))
+    assert r.usage.cache_read_input_tokens == 0
+    assert r.usage.cache_creation_input_tokens == 0
     ctx = RepairContext("SELECT 1", "bad")
     with pytest.raises(RuntimeError):
         fake.answer("q2", "card", ctx)

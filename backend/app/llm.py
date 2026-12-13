@@ -1,12 +1,20 @@
 import json
 from dataclasses import dataclass
-from typing import Literal, Protocol
+from typing import TYPE_CHECKING, Any, Literal, Protocol
 
+import anthropic
 from pydantic import BaseModel, ValidationError, model_validator
+
+if TYPE_CHECKING:
+    from app.config import Settings
 
 
 class LLMOutputError(Exception):
     """The model's answer could not be parsed or is internally inconsistent."""
+
+
+class LLMUnavailable(Exception):
+    """The model provider could not be reached, timed out or returned an error."""
 
 
 class LLMAnswer(BaseModel):
@@ -54,6 +62,8 @@ def parse_answer(raw: str | dict) -> LLMAnswer:
 class TokenUsage:
     input_tokens: int
     output_tokens: int
+    cache_read_input_tokens: int = 0
+    cache_creation_input_tokens: int = 0
 
 
 @dataclass(frozen=True)
@@ -99,4 +109,125 @@ class FakeLLM:
         item = self._script[len(self.calls) - 1]
         if isinstance(item, Exception):
             raise item
-        return LLMResult(answer=item, usage=TokenUsage(0, 0))
+        return LLMResult(
+            answer=item,
+            usage=TokenUsage(
+                input_tokens=0,
+                output_tokens=0,
+                cache_read_input_tokens=0,
+                cache_creation_input_tokens=0,
+            ),
+        )
+
+
+ANSWER_TOOL_NAME = "answer"
+
+
+class AnthropicLLM:
+    """Answers questions with the Anthropic Messages API, forcing a single tool call.
+
+    The client is injected so the caller controls credentials and transport settings.
+    This class makes exactly one request per call and never retries.
+    """
+
+    def __init__(
+        self,
+        client: anthropic.Anthropic,
+        model: str,
+        max_tokens: int = 800,
+        timeout_s: float = 20.0,
+    ):
+        self._client = client
+        self.model = model
+        self.max_tokens = max_tokens
+        self.timeout_s = timeout_s
+
+    def _tool(self) -> dict[str, Any]:
+        return {
+            "name": ANSWER_TOOL_NAME,
+            "description": "Return the answer to the question in the required structure.",
+            "input_schema": LLMAnswer.model_json_schema(),
+        }
+
+    def answer(
+        self,
+        question: str,
+        schema_card: str,
+        repair_context: RepairContext | None = None,
+    ) -> LLMResult:
+        # Imported here because app.prompt imports RepairContext from this module.
+        from app.prompt import build_system_prompt, build_user_message
+
+        try:
+            response = self._client.messages.create(
+                model=self.model,
+                max_tokens=self.max_tokens,
+                timeout=self.timeout_s,
+                system=[
+                    {
+                        "type": "text",
+                        "text": build_system_prompt(schema_card),
+                        "cache_control": {"type": "ephemeral"},
+                    }
+                ],
+                messages=[
+                    {
+                        "role": "user",
+                        "content": build_user_message(question, repair_context),
+                    }
+                ],
+                tools=[self._tool()],
+                tool_choice={"type": "tool", "name": ANSWER_TOOL_NAME},
+            )
+        except anthropic.APITimeoutError as e:
+            raise LLMUnavailable(
+                f"the model did not respond within {self.timeout_s:g} seconds"
+            ) from e
+        except anthropic.APIError as e:
+            raise LLMUnavailable(f"the model provider returned an error: {e}") from e
+
+        tool_input = None
+        for block in getattr(response, "content", None) or []:
+            if (
+                getattr(block, "type", None) == "tool_use"
+                and getattr(block, "name", None) == ANSWER_TOOL_NAME
+            ):
+                tool_input = block.input
+                break
+        if tool_input is None:
+            raise LLMOutputError("the model response has no answer tool call")
+
+        answer = parse_answer(tool_input)
+        usage = response.usage
+        return LLMResult(
+            answer=answer,
+            usage=TokenUsage(
+                input_tokens=usage.input_tokens,
+                output_tokens=usage.output_tokens,
+                cache_read_input_tokens=_count(usage, "cache_read_input_tokens"),
+                cache_creation_input_tokens=_count(usage, "cache_creation_input_tokens"),
+            ),
+        )
+
+
+def _count(usage: object, name: str) -> int:
+    """Read an optional token count from the response usage; missing or None is 0."""
+    value = getattr(usage, name, None)
+    return value if value is not None else 0
+
+
+def make_llm(settings: "Settings") -> AnthropicLLM | None:
+    """Build the real LLM from settings, or return None when no API key is configured.
+
+    The client is created with `max_retries=0`, so each LLM call is exactly one
+    request. Constructing it makes no network call.
+    """
+    if not settings.anthropic_api_key:
+        return None
+    client = anthropic.Anthropic(api_key=settings.anthropic_api_key, max_retries=0)
+    return AnthropicLLM(
+        client,
+        settings.llm_model,
+        max_tokens=settings.max_output_tokens,
+        timeout_s=settings.llm_timeout_s,
+    )
