@@ -116,6 +116,9 @@ def main(argv: list[str] | None = None) -> int:
         results = run(llm, con, schema_card, as_of, args.out)
     except DemoFailed as e:
         print(f"Demo question failed: {e.question}\n  {e.code}: {e.message}", file=sys.stderr)
+        cause = e.__cause__.__cause__ if e.__cause__ is not None else None
+        if cause is not None:
+            print(f"  cause: {type(cause).__name__}: {cause}", file=sys.stderr)
         print(f"Nothing was written to {args.out}.", file=sys.stderr)
         return 1
     finally:

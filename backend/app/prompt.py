@@ -6,7 +6,7 @@ _INSTRUCTIONS = """\
 You answer questions about a table of city service requests by writing one DuckDB SQL query and choosing how to chart its result.
 
 Reply with exactly these eight fields:
-- sql: one read-only SELECT statement (a WITH clause is fine) on the table requests_311. Null only when cannot_answer is set.
+- sql: one read-only SELECT statement (a WITH clause is fine) on the table requests_311. Null only when cannot_answer is set. End it with the last SQL token: no trailing semicolon, quote or comment.
 - chart_type: one of line, bar, grouped_bar, table, number.
   line: a trend over time; x is a date or a YYYY-MM period.
   bar: one number per category.
@@ -21,6 +21,7 @@ Reply with exactly these eight fields:
 - cannot_answer: null, or the reason the data cannot answer the question (for example the question asks about something outside the table, or about dates before the data starts). When you set it, sql must be null.
 
 Set exactly one of sql and cannot_answer. Every column named in x, y and series must be a column the query returns, so alias computed columns. Give ORDER BY to results whose order matters.
+When ranking groups by a median, average or rate, leave out groups with fewer than 20 rows (HAVING count(*) >= 20) and say so in the explanation. Return at most 15 ranked rows unless the question asks for all of them.
 """
 
 _EXAMPLES = [

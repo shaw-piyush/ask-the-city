@@ -163,3 +163,43 @@ def test_schema_card(built):
     assert "max(created_at)" in md
     assert "duplicate_request IS NOT TRUE" in md
     assert {v["value"] for v in by_name["duplicate_request"]["values"]} == {True}
+
+
+def test_timestamps_are_converted_from_utc_to_buffalo_time(tmp_path):
+    # The source writes UTC without a zone. Summer is UTC-4 (EDT), winter UTC-5 (EST).
+    raw_rows = [
+        {"casenumber": "T1", "createddate": "2024-07-01T13:00:00.000",
+         "closeddate": "2024-07-02T13:00:00.000", "type": "Streetlights"},
+        {"casenumber": "T2", "createddate": "2024-12-02T03:30:00.000", "type": "Streetlights"},
+        # Spring-forward night 2025-03-09: 06:59 UTC is 01:59 EST, 07:00 UTC is 03:00 EDT
+        {"casenumber": "T3", "createddate": "2025-03-09T06:59:00.000", "type": "Streetlights"},
+        {"casenumber": "T4", "createddate": "2025-03-09T07:00:00.000", "type": "Streetlights"},
+    ]
+    raw = tmp_path / "requests.jsonl"
+    raw.write_text("\n".join(json.dumps(r) for r in raw_rows) + "\n", encoding="utf-8")
+    db = tmp_path / "tz.duckdb"
+    build_db(raw, METADATA, db)
+    con = duckdb.connect(str(db), read_only=True)
+    got = dict(
+        (r[0], r[1:])
+        for r in con.execute(
+            "SELECT case_number, strftime(created_at, '%Y-%m-%d %H:%M'), "
+            "strftime(closed_at, '%Y-%m-%d %H:%M'), days_to_close FROM requests_311"
+        ).fetchall()
+    )
+    types = dict(con.execute(
+        "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'requests_311'"
+    ).fetchall())
+    con.close()
+    assert got["T1"] == ("2024-07-01 09:00", "2024-07-02 09:00", 1.0)
+    # 03:30 UTC on Dec 2 is the evening before in Buffalo: a different day and weekday
+    assert got["T2"][0] == "2024-12-01 22:30"
+    assert got["T3"][0] == "2025-03-09 01:59"
+    assert got["T4"][0] == "2025-03-09 03:00"
+    assert types["created_at"] == "TIMESTAMP" and types["closed_at"] == "TIMESTAMP"
+
+
+def test_schema_card_says_times_are_local(built):
+    _, _, db = built
+    md = render_markdown(build_schema_card(db, METADATA, column_plan(METADATA)))
+    assert "local Buffalo time (America/New_York)" in md

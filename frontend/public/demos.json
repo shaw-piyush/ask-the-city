@@ -1,0 +1,898 @@
+[
+  {
+    "question": "How many 311 requests were filed each month since May 2024?",
+    "sql": "SELECT strftime(date_trunc('month', created_at), '%Y-%m') AS month, count(*) AS requests FROM requests_311 WHERE duplicate_request IS NOT TRUE AND date_trunc('month', created_at) < date_trunc('month', (SELECT max(created_at) FROM requests_311)) GROUP BY 1 ORDER BY 1",
+    "chart": {
+      "type": "line",
+      "x": "month",
+      "y": "requests",
+      "series": null,
+      "title": "311 requests filed per month since May 2024"
+    },
+    "columns": [
+      "month",
+      "requests"
+    ],
+    "rows": [
+      [
+        "2024-05",
+        10137
+      ],
+      [
+        "2024-06",
+        7155
+      ],
+      [
+        "2024-07",
+        8456
+      ],
+      [
+        "2024-08",
+        7317
+      ],
+      [
+        "2024-09",
+        5991
+      ],
+      [
+        "2024-10",
+        5374
+      ],
+      [
+        "2024-11",
+        5001
+      ],
+      [
+        "2024-12",
+        5354
+      ],
+      [
+        "2025-01",
+        4990
+      ],
+      [
+        "2025-02",
+        6314
+      ],
+      [
+        "2025-03",
+        6280
+      ],
+      [
+        "2025-04",
+        6190
+      ],
+      [
+        "2025-05",
+        7313
+      ],
+      [
+        "2025-06",
+        7405
+      ],
+      [
+        "2025-07",
+        8094
+      ],
+      [
+        "2025-08",
+        6688
+      ],
+      [
+        "2025-09",
+        6173
+      ],
+      [
+        "2025-10",
+        5237
+      ],
+      [
+        "2025-11",
+        4405
+      ],
+      [
+        "2025-12",
+        6665
+      ],
+      [
+        "2026-01",
+        8095
+      ],
+      [
+        "2026-02",
+        6823
+      ],
+      [
+        "2026-03",
+        8283
+      ],
+      [
+        "2026-04",
+        7121
+      ],
+      [
+        "2026-05",
+        7220
+      ],
+      [
+        "2026-06",
+        8262
+      ],
+      [
+        "2026-07",
+        8368
+      ],
+      [
+        "2026-08",
+        7068
+      ],
+      [
+        "2026-09",
+        7265
+      ],
+      [
+        "2026-10",
+        5659
+      ],
+      [
+        "2026-11",
+        4801
+      ]
+    ],
+    "row_count": 31,
+    "truncated": false,
+    "explanation": "Counts non-duplicate requests per calendar month from the data start (May 2024), excluding the most recent month, which is incomplete.",
+    "as_of": "2026-12-08",
+    "cached": false,
+    "timing_ms": {
+      "llm": 1455,
+      "query": 15
+    }
+  },
+  {
+    "question": "What are the 10 most common request types?",
+    "sql": "SELECT request_type, count(*) AS requests FROM requests_311 WHERE duplicate_request IS NOT TRUE GROUP BY request_type ORDER BY requests DESC LIMIT 10",
+    "chart": {
+      "type": "bar",
+      "x": "request_type",
+      "y": "requests",
+      "series": null,
+      "title": "Top 10 request types by volume"
+    },
+    "columns": [
+      "request_type",
+      "requests"
+    ],
+    "rows": [
+      [
+        "Replacement Garbage Totes Request",
+        19901
+      ],
+      [
+        "Garbage Missed Pick Up",
+        15111
+      ],
+      [
+        "Housing or Building Violations(Exterior)",
+        14889
+      ],
+      [
+        "General Parking Issue(s)",
+        11849
+      ],
+      [
+        "Pothole Issue",
+        8823
+      ],
+      [
+        "High Grass/Weeds",
+        6914
+      ],
+      [
+        "Missed Pickup; 2 Piece Large Trash",
+        6506
+      ],
+      [
+        "Streetlight(s) Issues",
+        6142
+      ],
+      [
+        "Order Additional or Change Current Totes",
+        5942
+      ],
+      [
+        "Recycling Missed Pick Up",
+        5929
+      ]
+    ],
+    "row_count": 10,
+    "truncated": false,
+    "explanation": "Counts non-duplicate requests per request type and returns the 10 largest groups.",
+    "as_of": "2026-12-08",
+    "cached": false,
+    "timing_ms": {
+      "llm": 1154,
+      "query": 6
+    }
+  },
+  {
+    "question": "Which council districts have the most pothole requests?",
+    "sql": "SELECT council_district, count(*) AS pothole_requests FROM requests_311 WHERE request_type = 'Pothole Issue' AND duplicate_request IS NOT TRUE AND council_district IS NOT NULL GROUP BY council_district ORDER BY pothole_requests DESC LIMIT 15",
+    "chart": {
+      "type": "bar",
+      "x": "council_district",
+      "y": "pothole_requests",
+      "series": null,
+      "title": "Pothole requests by council district"
+    },
+    "columns": [
+      "council_district",
+      "pothole_requests"
+    ],
+    "rows": [
+      [
+        "FILLMORE",
+        1502
+      ],
+      [
+        "LOVEJOY",
+        1384
+      ],
+      [
+        "ELLICOTT",
+        1110
+      ],
+      [
+        "DELAWARE",
+        947
+      ],
+      [
+        "NORTH",
+        929
+      ],
+      [
+        "MASTEN",
+        850
+      ],
+      [
+        "SOUTH",
+        840
+      ],
+      [
+        "UNIVERSITY",
+        765
+      ],
+      [
+        "NIAGARA",
+        416
+      ]
+    ],
+    "row_count": 9,
+    "truncated": false,
+    "explanation": "Counts non-duplicate 'Pothole Issue' requests per council district, excluding rows with no council district, and shows the top 15 districts.",
+    "as_of": "2026-12-08",
+    "cached": false,
+    "timing_ms": {
+      "llm": 1324,
+      "query": 4
+    }
+  },
+  {
+    "question": "How have missed garbage pickup requests changed month by month?",
+    "sql": "SELECT strftime(date_trunc('month', created_at), '%Y-%m') AS month, count(*) AS requests FROM requests_311 WHERE request_type = 'Garbage Missed Pick Up' AND duplicate_request IS NOT TRUE AND date_trunc('month', created_at) < (SELECT date_trunc('month', max(created_at)) FROM requests_311) GROUP BY 1 ORDER BY 1",
+    "chart": {
+      "type": "line",
+      "x": "month",
+      "y": "requests",
+      "series": null,
+      "title": "Missed garbage pickup requests per month"
+    },
+    "columns": [
+      "month",
+      "requests"
+    ],
+    "rows": [
+      [
+        "2024-05",
+        410
+      ],
+      [
+        "2024-06",
+        449
+      ],
+      [
+        "2024-07",
+        607
+      ],
+      [
+        "2024-08",
+        526
+      ],
+      [
+        "2024-09",
+        424
+      ],
+      [
+        "2024-10",
+        449
+      ],
+      [
+        "2024-11",
+        401
+      ],
+      [
+        "2024-12",
+        534
+      ],
+      [
+        "2025-01",
+        577
+      ],
+      [
+        "2025-02",
+        437
+      ],
+      [
+        "2025-03",
+        396
+      ],
+      [
+        "2025-04",
+        449
+      ],
+      [
+        "2025-05",
+        457
+      ],
+      [
+        "2025-06",
+        453
+      ],
+      [
+        "2025-07",
+        582
+      ],
+      [
+        "2025-08",
+        522
+      ],
+      [
+        "2025-09",
+        523
+      ],
+      [
+        "2025-10",
+        434
+      ],
+      [
+        "2025-11",
+        414
+      ],
+      [
+        "2025-12",
+        645
+      ],
+      [
+        "2026-01",
+        523
+      ],
+      [
+        "2026-02",
+        645
+      ],
+      [
+        "2026-03",
+        430
+      ],
+      [
+        "2026-04",
+        486
+      ],
+      [
+        "2026-05",
+        402
+      ],
+      [
+        "2026-06",
+        492
+      ],
+      [
+        "2026-07",
+        527
+      ],
+      [
+        "2026-08",
+        454
+      ],
+      [
+        "2026-09",
+        473
+      ],
+      [
+        "2026-10",
+        454
+      ],
+      [
+        "2026-11",
+        409
+      ]
+    ],
+    "row_count": 31,
+    "truncated": false,
+    "explanation": "Counts non-duplicate 'Garbage Missed Pick Up' requests per calendar month, excluding the most recent (incomplete) month.",
+    "as_of": "2026-12-08",
+    "cached": false,
+    "timing_ms": {
+      "llm": 1532,
+      "query": 6
+    }
+  },
+  {
+    "question": "How many requests are New, In Progress, or Closed?",
+    "sql": "SELECT status, count(*) AS requests FROM requests_311 WHERE status IN ('New', 'In Progress', 'Closed') AND duplicate_request IS NOT TRUE GROUP BY status ORDER BY requests DESC",
+    "chart": {
+      "type": "bar",
+      "x": "status",
+      "y": "requests",
+      "series": null,
+      "title": "Non-duplicate requests by status (New, In Progress, Closed)"
+    },
+    "columns": [
+      "status",
+      "requests"
+    ],
+    "rows": [
+      [
+        "Closed",
+        199970
+      ],
+      [
+        "New",
+        6425
+      ],
+      [
+        "In Progress",
+        4513
+      ]
+    ],
+    "row_count": 3,
+    "truncated": false,
+    "explanation": "Counts non-duplicate requests for each of the statuses New, In Progress and Closed.",
+    "as_of": "2026-12-08",
+    "cached": false,
+    "timing_ms": {
+      "llm": 1282,
+      "query": 8
+    }
+  },
+  {
+    "question": "Which day of the week gets the most requests?",
+    "sql": "SELECT dayname(created_at) AS weekday, count(*) AS requests FROM requests_311 WHERE duplicate_request IS NOT TRUE GROUP BY 1 ORDER BY requests DESC",
+    "chart": {
+      "type": "bar",
+      "x": "weekday",
+      "y": "requests",
+      "series": null,
+      "title": "Non-duplicate requests by day of week"
+    },
+    "columns": [
+      "weekday",
+      "requests"
+    ],
+    "rows": [
+      [
+        "Monday",
+        43401
+      ],
+      [
+        "Tuesday",
+        42529
+      ],
+      [
+        "Wednesday",
+        39078
+      ],
+      [
+        "Thursday",
+        38130
+      ],
+      [
+        "Friday",
+        36532
+      ],
+      [
+        "Saturday",
+        7021
+      ],
+      [
+        "Sunday",
+        4226
+      ]
+    ],
+    "row_count": 7,
+    "truncated": false,
+    "explanation": "Counts non-duplicate requests by weekday of created_at (local Buffalo time), sorted from most to fewest.",
+    "as_of": "2026-12-08",
+    "cached": false,
+    "timing_ms": {
+      "llm": 1256,
+      "query": 6
+    }
+  },
+  {
+    "question": "What hours of the day see the most requests?",
+    "sql": "SELECT extract(hour FROM created_at)::INTEGER AS hour_of_day, count(*) AS requests FROM requests_311 WHERE duplicate_request IS NOT TRUE GROUP BY 1 ORDER BY 1",
+    "chart": {
+      "type": "bar",
+      "x": "hour_of_day",
+      "y": "requests",
+      "series": null,
+      "title": "Non-duplicate requests by hour of day (Buffalo time)"
+    },
+    "columns": [
+      "hour_of_day",
+      "requests"
+    ],
+    "rows": [
+      [
+        0,
+        491
+      ],
+      [
+        1,
+        331
+      ],
+      [
+        2,
+        218
+      ],
+      [
+        3,
+        152
+      ],
+      [
+        4,
+        151
+      ],
+      [
+        5,
+        258
+      ],
+      [
+        6,
+        723
+      ],
+      [
+        7,
+        1723
+      ],
+      [
+        8,
+        15334
+      ],
+      [
+        9,
+        27642
+      ],
+      [
+        10,
+        25904
+      ],
+      [
+        11,
+        24586
+      ],
+      [
+        12,
+        22398
+      ],
+      [
+        13,
+        21888
+      ],
+      [
+        14,
+        21542
+      ],
+      [
+        15,
+        24255
+      ],
+      [
+        16,
+        9719
+      ],
+      [
+        17,
+        2583
+      ],
+      [
+        18,
+        2342
+      ],
+      [
+        19,
+        1996
+      ],
+      [
+        20,
+        1888
+      ],
+      [
+        21,
+        1894
+      ],
+      [
+        22,
+        1281
+      ],
+      [
+        23,
+        1618
+      ]
+    ],
+    "row_count": 24,
+    "truncated": false,
+    "explanation": "Counts non-duplicate requests grouped by the hour of created_at (local Buffalo time), from 0 to 23.",
+    "as_of": "2026-12-08",
+    "cached": false,
+    "timing_ms": {
+      "llm": 1323,
+      "query": 8
+    }
+  },
+  {
+    "question": "Compare pothole requests this spring vs. last spring",
+    "sql": "WITH bounds AS (SELECT max(created_at) AS mx FROM requests_311), springs AS (SELECT CASE WHEN extract(year FROM created_at) = extract(year FROM (SELECT mx FROM bounds)) THEN 'This spring' ELSE 'Last spring' END AS period, created_at FROM requests_311, bounds WHERE request_type = 'Pothole Issue' AND duplicate_request IS NOT TRUE AND extract(month FROM created_at) IN (3, 4, 5) AND extract(year FROM created_at) IN (extract(year FROM (SELECT mx FROM bounds)), extract(year FROM (SELECT mx FROM bounds)) - 1)) SELECT period, count(*) AS pothole_requests FROM springs GROUP BY period ORDER BY CASE period WHEN 'Last spring' THEN 1 ELSE 2 END",
+    "chart": {
+      "type": "bar",
+      "x": "period",
+      "y": "pothole_requests",
+      "series": null,
+      "title": "Pothole requests: this spring vs. last spring"
+    },
+    "columns": [
+      "period",
+      "pothole_requests"
+    ],
+    "rows": [
+      [
+        "Last spring",
+        1322
+      ],
+      [
+        "This spring",
+        2475
+      ]
+    ],
+    "row_count": 2,
+    "truncated": false,
+    "explanation": "Counts non-duplicate 'Pothole Issue' requests created in March through May of the newest record's year (this spring) and the prior year (last spring); the newest data runs to December 2026, so the 'this spring' count is for the full spring window.",
+    "as_of": "2026-12-08",
+    "cached": false,
+    "timing_ms": {
+      "llm": 2192,
+      "query": 9
+    }
+  },
+  {
+    "question": "What's the median days-to-close by request type?",
+    "sql": "SELECT request_type, median(days_to_close) AS median_days_to_close, count(*) AS requests FROM requests_311 WHERE duplicate_request IS NOT TRUE AND days_to_close IS NOT NULL GROUP BY request_type HAVING count(*) >= 20 ORDER BY median_days_to_close DESC LIMIT 15",
+    "chart": {
+      "type": "bar",
+      "x": "request_type",
+      "y": "median_days_to_close",
+      "series": null,
+      "title": "Median days to close by request type (slowest 15)"
+    },
+    "columns": [
+      "request_type",
+      "median_days_to_close",
+      "requests"
+    ],
+    "rows": [
+      [
+        "Christmas Tree Removal",
+        139.885,
+        70
+      ],
+      [
+        "Pavement Marking Issue",
+        131.91,
+        341
+      ],
+      [
+        "TV and Electronic Waste at Curb",
+        127.31,
+        161
+      ],
+      [
+        "Wildlife Control Issue",
+        86.84,
+        415
+      ],
+      [
+        "Sign Issue",
+        75.005,
+        602
+      ],
+      [
+        "DPIS Personnel Complaint",
+        72.54,
+        28
+      ],
+      [
+        "Sign Maintenance",
+        57.855000000000004,
+        452
+      ],
+      [
+        "License Concern",
+        45.57,
+        323
+      ],
+      [
+        "Electrical Violation (Interior)",
+        39.705,
+        90
+      ],
+      [
+        "Signal Timing Issue in City of Buffalo",
+        39.515,
+        394
+      ],
+      [
+        "Damaged or Missing Street Light Pole",
+        38.58,
+        560
+      ],
+      [
+        "Electrical Violation (Exterior)",
+        34.39,
+        37
+      ],
+      [
+        "Buffalo Water Billing Request",
+        33.765,
+        30
+      ],
+      [
+        "Neighborhood Traffic Calming",
+        32.935,
+        44
+      ],
+      [
+        "Graffiti issue",
+        31.11,
+        29
+      ]
+    ],
+    "row_count": 15,
+    "truncated": false,
+    "explanation": "Takes the median days_to_close for non-duplicate, closed requests per request type, keeps types with at least 20 such requests, and shows the 15 slowest.",
+    "as_of": "2026-12-08",
+    "cached": false,
+    "timing_ms": {
+      "llm": 1881,
+      "query": 11
+    }
+  },
+  {
+    "question": "Last 30 days vs. the 30 days before: which types grew most?",
+    "sql": "WITH anchor AS (SELECT max(created_at) AS mx FROM requests_311), counts AS (SELECT request_type, count(*) FILTER (WHERE created_at > (SELECT mx FROM anchor) - INTERVAL 30 DAY) AS last_30, count(*) FILTER (WHERE created_at > (SELECT mx FROM anchor) - INTERVAL 60 DAY AND created_at <= (SELECT mx FROM anchor) - INTERVAL 30 DAY) AS prior_30 FROM requests_311 WHERE duplicate_request IS NOT TRUE GROUP BY request_type) SELECT request_type, last_30, prior_30, last_30 - prior_30 AS change FROM counts WHERE last_30 + prior_30 >= 20 ORDER BY change DESC LIMIT 15",
+    "chart": {
+      "type": "table",
+      "x": null,
+      "y": null,
+      "series": null,
+      "title": "Request types with the largest growth: last 30 days vs prior 30 days"
+    },
+    "columns": [
+      "request_type",
+      "last_30",
+      "prior_30",
+      "change"
+    ],
+    "rows": [
+      [
+        "Leaves / Lawn Debris",
+        601,
+        222,
+        379
+      ],
+      [
+        "Recycling Missed Pick Up",
+        202,
+        140,
+        62
+      ],
+      [
+        "Missed Pickup; 3 Piece Large Trash",
+        337,
+        275,
+        62
+      ],
+      [
+        "Replacement Garbage Totes Request",
+        562,
+        507,
+        55
+      ],
+      [
+        "Sign Issue",
+        51,
+        31,
+        20
+      ],
+      [
+        "Trash Ordinance Violation",
+        69,
+        51,
+        18
+      ],
+      [
+        "Fallen Tree, split tree, hanging limb",
+        39,
+        22,
+        17
+      ],
+      [
+        "Housing or Building Violations(Interior)",
+        112,
+        96,
+        16
+      ],
+      [
+        "Illegal Dumping Street",
+        65,
+        49,
+        16
+      ],
+      [
+        "Garbage Missed Pick Up",
+        445,
+        430,
+        15
+      ],
+      [
+        "Heating or A/C Issues(Interior)",
+        26,
+        14,
+        12
+      ],
+      [
+        "Buffalo Water Testing Request",
+        24,
+        15,
+        9
+      ],
+      [
+        "Signal Issue",
+        24,
+        18,
+        6
+      ],
+      [
+        "Signal Out or Flashing",
+        45,
+        41,
+        4
+      ],
+      [
+        "Pavement Marking Issue",
+        24,
+        20,
+        4
+      ]
+    ],
+    "row_count": 15,
+    "truncated": false,
+    "explanation": "Counts non-duplicate requests per type in the 30 days ending at the newest record and the 30 days before that, ranks by the absolute change, and keeps types with at least 20 requests across both windows.",
+    "as_of": "2026-12-08",
+    "cached": false,
+    "timing_ms": {
+      "llm": 2139,
+      "query": 9
+    }
+  }
+]

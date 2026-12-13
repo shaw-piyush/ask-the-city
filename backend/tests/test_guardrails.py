@@ -354,3 +354,10 @@ def test_one_log_line_per_request(make_client, caplog):
     assert lines[2]["sql"] == BROKEN_SQL and lines[2]["llm_calls"] == 2
     assert lines[3]["question"] is None
     assert "testclient" not in caplog.text
+
+
+def test_max_output_tokens_default_and_env(monkeypatch):
+    monkeypatch.delenv("MAX_OUTPUT_TOKENS", raising=False)
+    assert Settings.from_env().max_output_tokens == 1500
+    monkeypatch.setenv("MAX_OUTPUT_TOKENS", "2000")
+    assert Settings.from_env().max_output_tokens == 2000

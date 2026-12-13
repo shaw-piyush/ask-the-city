@@ -12,11 +12,17 @@ import duckdb
 
 from . import config
 
+# The source timestamps carry no zone but are UTC: the hour-of-day histogram peaks at
+# 12:00-19:00 and is near zero at 06:00-09:00, which is 7am-2pm / 1-4am in Buffalo.
+# Store local Buffalo wall-clock time (DST-aware) so hours, weekdays and months are right.
+LOCAL_TZ = "America/New_York"
+UTC_TO_LOCAL = f"(TRY_CAST(v AS TIMESTAMP) AT TIME ZONE 'UTC') AT TIME ZONE '{LOCAL_TZ}'"
+
 # Socrata field -> (column name, SQL over the raw text value `v`)
 CURATED = {
     "casenumber": ("case_number", "NULLIF(TRIM(v), '')"),
-    "createddate": ("created_at", "TRY_CAST(v AS TIMESTAMP)"),
-    "closeddate": ("closed_at", "TRY_CAST(v AS TIMESTAMP)"),
+    "createddate": ("created_at", UTC_TO_LOCAL),
+    "closeddate": ("closed_at", UTC_TO_LOCAL),
     # Old 311 data suffixed types with "(Req_Serv)"; strip it if present, collapse spaces.
     "type": (
         "request_type",

@@ -15,7 +15,7 @@ class Settings:
     snapshot_path: Path = DATA_DIR / "snapshot.json"
     allowed_origins: list[str] = field(default_factory=list)
     max_question_chars: int = 300
-    max_output_tokens: int = 800
+    max_output_tokens: int = 1500
     llm_timeout_s: float = 20.0
     query_timeout_s: float = 5.0
     rate_per_min: int = 10
@@ -37,6 +37,9 @@ class Settings:
                 os.environ.get("SNAPSHOT_PATH", DATA_DIR / "snapshot.json")
             ),
             allowed_origins=[o.strip() for o in origins.split(",") if o.strip()],
+            max_output_tokens=int(
+                os.environ.get("MAX_OUTPUT_TOKENS", cls.max_output_tokens)
+            ),
             rate_per_min=int(os.environ.get("RATE_PER_MIN", cls.rate_per_min)),
             rate_per_day=int(os.environ.get("RATE_PER_DAY", cls.rate_per_day)),
             daily_llm_call_cap=int(

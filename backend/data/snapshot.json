@@ -1,16 +1,16 @@
 {
-  "built_at": "2026-10-28T15:40:49+00:00",
-  "source_rows_updated_at": "2026-10-28T06:52:09+00:00",
+  "built_at": "2026-12-13T21:36:11+00:00",
+  "source_rows_updated_at": "2026-12-08T08:02:53+00:00",
   "source_url": "https://data.buffalony.gov/d/3tj7-3tdz",
   "license": "Public Domain U.S. Government",
-  "row_count": 208788,
+  "row_count": 215992,
   "created_at_range": [
-    "2024-05-11 14:49",
-    "2026-10-28 01:56"
+    "2024-05-11 10:49",
+    "2026-12-08 02:18"
   ],
   "cleaning": {
-    "raw_rows": 208788,
-    "loaded_rows": 208788,
+    "raw_rows": 215992,
+    "loaded_rows": 215992,
     "dropped_missing_id_or_date": 0,
     "dropped_duplicates": 0,
     "swapped_coords_fixed": 10126,

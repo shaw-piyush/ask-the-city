@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal, Protocol
 
 import anthropic
-from pydantic import BaseModel, ValidationError, model_validator
+from pydantic import BaseModel, ValidationError, field_validator, model_validator
 
 if TYPE_CHECKING:
     from app.config import Settings
@@ -26,6 +26,18 @@ class LLMAnswer(BaseModel):
     title: str
     explanation: str
     cannot_answer: str | None
+
+    @field_validator("sql")
+    @classmethod
+    def _drop_stray_trailing_chars(cls, v: str | None) -> str | None:
+        # The model sometimes ends the SQL with a stray quote or a semicolon.
+        # A lone trailing double quote (odd count) is a typo, not a quoted identifier.
+        if v is None:
+            return v
+        s = v.strip().rstrip(";").rstrip()
+        if s.endswith('"') and s.count('"') % 2 == 1:
+            s = s[:-1].rstrip().rstrip(";").rstrip()
+        return s
 
     @model_validator(mode="after")
     def _exactly_one_of_sql_or_cannot_answer(self) -> "LLMAnswer":
@@ -134,7 +146,7 @@ class AnthropicLLM:
         self,
         client: anthropic.Anthropic,
         model: str,
-        max_tokens: int = 800,
+        max_tokens: int = 1500,
         timeout_s: float = 20.0,
     ):
         self._client = client
@@ -185,6 +197,11 @@ class AnthropicLLM:
             ) from e
         except anthropic.APIError as e:
             raise LLMUnavailable(f"the model provider returned an error: {e}") from e
+
+        if getattr(response, "stop_reason", None) == "max_tokens":
+            raise LLMOutputError(
+                f"the answer was cut off at the {self.max_tokens}-token output limit"
+            )
 
         tool_input = None
         for block in getattr(response, "content", None) or []:

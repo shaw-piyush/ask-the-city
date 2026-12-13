@@ -3,7 +3,7 @@
   "dataset_url": "https://data.buffalony.gov/d/3tj7-3tdz",
   "name": "311 Service Requests (May 2024 - Present)",
   "license": "Public Domain U.S. Government",
-  "rows_updated_at": 1793170329,
+  "rows_updated_at": 1796716973,
   "columns": [
     {
       "field": "createddate",

@@ -82,3 +82,11 @@ def con(fixture_db_path):
     c = db.connect(fixture_db_path)
     yield c
     c.close()
+
+
+def test_prompt_has_small_group_and_ranking_rule():
+    from app.prompt import build_system_prompt
+
+    prompt = build_system_prompt("card")
+    assert "HAVING count(*) >= 20" in prompt
+    assert "at most 15 ranked rows" in prompt

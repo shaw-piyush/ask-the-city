@@ -22,6 +22,7 @@ EXAMPLES_ONLY = {"status_description", "census_tract"}
 # Rules the model must follow; these become part of the prompt verbatim.
 QUERY_RULES = [
     "Query only the table requests_311. Use DuckDB SQL.",
+    "created_at and closed_at are local Buffalo time (America/New_York); use them as they are for hours, weekdays and months.",
     "For relative dates ('last 30 days', 'this year'), anchor to (SELECT max(created_at) FROM requests_311), never now() or current_date: the data is a snapshot.",
     "Filter categorical columns with exact values from the 'values' lists below. Use ILIKE only when no listed value fits.",
     "When counting requests, exclude duplicates with WHERE duplicate_request IS NOT TRUE, unless the question asks about duplicates.",

@@ -104,3 +104,37 @@ def test_fake_llm_exhausted():
     fake.answer("q", "card")
     with pytest.raises(AssertionError, match="only 1 answers were scripted"):
         fake.answer("q", "card")
+
+
+BASE = {
+    "chart_type": "number",
+    "x": None,
+    "y": "n",
+    "series": None,
+    "title": "t",
+    "explanation": "e",
+    "cannot_answer": None,
+}
+
+
+@pytest.mark.parametrize(
+    "raw, cleaned",
+    [
+        ('SELECT count(*) AS n FROM requests_311 LIMIT 10"', "SELECT count(*) AS n FROM requests_311 LIMIT 10"),
+        ("SELECT count(*) AS n FROM requests_311;", "SELECT count(*) AS n FROM requests_311"),
+        ('SELECT count(*) AS n FROM requests_311; "', "SELECT count(*) AS n FROM requests_311"),
+        ("  SELECT 1 AS n FROM requests_311  \n", "SELECT 1 AS n FROM requests_311"),
+    ],
+)
+def test_stray_trailing_chars_are_dropped(raw, cleaned):
+    assert parse_answer(dict(BASE, sql=raw)).sql == cleaned
+
+
+def test_quoted_identifier_at_end_is_kept():
+    sql = 'SELECT request_type, count(*) AS "count" FROM requests_311 GROUP BY 1 ORDER BY "count"'
+    assert parse_answer(dict(BASE, sql=sql)).sql == sql
+
+
+def test_sql_of_only_a_semicolon_is_rejected():
+    with pytest.raises(LLMOutputError, match="empty"):
+        parse_answer(dict(BASE, sql=" ; "))

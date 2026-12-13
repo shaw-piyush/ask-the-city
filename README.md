@@ -2,7 +2,7 @@
 
 Ask plain-English questions about Buffalo's 311 service requests and get a chart plus the generated SQL.
 
-Status: backend in progress (step 3 of 6). Data layer, SQL guard, query executor and LLM interface are done. Design decisions are in [DESIGN.md](DESIGN.md).
+Status: backend done (step 3 of 6): `/ask` API with an SQL allow-list guard, sandboxed read-only DuckDB, per-IP rate limits, a daily LLM spend cap, and precomputed answers for the 10 demo questions. Frontend next. Design decisions are in [DESIGN.md](DESIGN.md).
 
 ## Data layer quickstart
 

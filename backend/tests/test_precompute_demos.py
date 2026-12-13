@@ -151,3 +151,15 @@ def test_cli_without_key_exits_before_other_work(cli_env, monkeypatch, tmp_path,
 def test_default_output_path():
     backend = Path(precompute_demos.__file__).resolve().parents[1]
     assert precompute_demos.DEFAULT_OUT == backend.parent / "frontend" / "public" / "demos.json"
+
+
+def test_cli_failure_prints_underlying_cause(cli_env, monkeypatch, tmp_path, capsys):
+    from app.llm import LLMOutputError
+
+    use_fake(monkeypatch, [good(), LLMOutputError("the answer was cut off at the 1500-token output limit")])
+    out = tmp_path / "demos.json"
+    assert main(["--out", str(out)]) != 0
+    err = capsys.readouterr().err
+    assert "llm_unavailable" in err
+    assert "cause: LLMOutputError: the answer was cut off" in err
+    assert not out.exists()

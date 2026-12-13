@@ -2,13 +2,14 @@
   "table": "requests_311",
   "source": "311 Service Requests (May 2024 - Present)",
   "source_url": "https://data.buffalony.gov/d/3tj7-3tdz",
-  "row_count": 208788,
+  "row_count": 215992,
   "created_at_range": [
-    "2024-05-11 14:49",
-    "2026-10-28 01:56"
+    "2024-05-11 10:49",
+    "2026-12-08 02:18"
   ],
   "rules": [
     "Query only the table requests_311. Use DuckDB SQL.",
+    "created_at and closed_at are local Buffalo time (America/New_York); use them as they are for hours, weekdays and months.",
     "For relative dates ('last 30 days', 'this year'), anchor to (SELECT max(created_at) FROM requests_311), never now() or current_date: the data is a snapshot.",
     "Filter categorical columns with exact values from the 'values' lists below. Use ILIKE only when no listed value fits.",
     "When counting requests, exclude duplicates with WHERE duplicate_request IS NOT TRUE, unless the question asks about duplicates.",
@@ -22,15 +23,15 @@
       "type": "TIMESTAMP",
       "description": "The date and time the 311 service request was created",
       "null_pct": 0.0,
-      "min": "2024-05-11 14:49",
-      "max": "2026-10-28 01:56"
+      "min": "2024-05-11 10:49",
+      "max": "2026-12-08 02:18"
     },
     {
       "name": "case_number",
       "type": "VARCHAR",
       "description": "The unique case reference number for each 311 service request",
       "null_pct": 0.0,
-      "distinct": 208788
+      "distinct": 215992
     },
     {
       "name": "department",
@@ -41,43 +42,43 @@
       "values": [
         {
           "value": "Public Works, Parks & Streets",
-          "count": 138826
+          "count": 143961
         },
         {
           "value": "Permit & Inspection Services",
-          "count": 33321
+          "count": 34110
         },
         {
           "value": "Parking",
-          "count": 13220
+          "count": 13770
         },
         {
           "value": "Buffalo Police Department",
-          "count": 7459
+          "count": 7687
         },
         {
           "value": "National Grid",
-          "count": 6190
+          "count": 6462
         },
         {
           "value": "Buffalo Sewer Authority",
-          "count": 4242
+          "count": 4348
         },
         {
           "value": "Buffalo Water",
-          "count": 4090
+          "count": 4164
         },
         {
           "value": "Buffalo Municipal Housing Authority",
-          "count": 857
+          "count": 884
         },
         {
           "value": "Buffalo Fire Department",
-          "count": 320
+          "count": 339
         },
         {
           "value": "Mayor's Office",
-          "count": 212
+          "count": 214
         },
         {
           "value": "City Clerk",
@@ -93,7 +94,7 @@
         },
         {
           "value": "Human Resources",
-          "count": 4
+          "count": 5
         }
       ]
     },
@@ -101,52 +102,52 @@
       "name": "division",
       "type": "VARCHAR",
       "description": "The division that the 311 service request was referred to",
-      "null_pct": 33.4,
+      "null_pct": 33.2,
       "distinct": 14,
       "values": [
         {
           "value": "Streets and Sanitation",
-          "count": 92624
+          "count": 96432
         },
         {
           "value": "Engineering",
-          "count": 28361
+          "count": 29091
         },
         {
           "value": "Parks and Recreation Forestry",
-          "count": 9040
+          "count": 9239
         },
         {
           "value": "Animal Shelter",
-          "count": 4986
+          "count": 5204
         },
         {
           "value": "Parks and Recreation",
-          "count": 2740
+          "count": 2857
         },
         {
           "value": "Mayors Impact Team",
-          "count": 488
+          "count": 523
         },
         {
           "value": "User Fee",
-          "count": 469
+          "count": 486
         },
         {
           "value": "Citizen Services",
-          "count": 127
+          "count": 128
         },
         {
           "value": "Harbor Master",
-          "count": 81
+          "count": 90
         },
         {
           "value": "Real Estate",
-          "count": 79
+          "count": 80
         },
         {
           "value": "Buildings",
-          "count": 37
+          "count": 39
         },
         {
           "value": "Recreation Services",
@@ -167,31 +168,31 @@
       "type": "VARCHAR",
       "description": "The specific type of 311 service request",
       "null_pct": 0.0,
-      "distinct": 179,
+      "distinct": 180,
       "values": [
         {
           "value": "Replacement Garbage Totes Request",
-          "count": 19173
+          "count": 19918
         },
         {
           "value": "Garbage Missed Pick Up",
-          "count": 14791
+          "count": 15404
         },
         {
           "value": "Housing or Building Violations(Exterior)",
-          "count": 14502
+          "count": 14890
         },
         {
           "value": "General Parking Issue(s)",
-          "count": 11363
+          "count": 11849
         },
         {
           "value": "Pothole Issue",
-          "count": 9177
+          "count": 9258
         },
         {
           "value": "High Grass/Weeds",
-          "count": 7509
+          "count": 7540
         },
         {
           "value": "Missed Pickup; 2 Piece Large Trash",
@@ -199,271 +200,275 @@
         },
         {
           "value": "Streetlight(s) Issues",
-          "count": 6190
-        },
-        {
-          "value": "Order Additional or Change Current Totes",
-          "count": 5755
+          "count": 6462
         },
         {
           "value": "Recycling Missed Pick Up",
-          "count": 5713
+          "count": 5980
+        },
+        {
+          "value": "Order Additional or Change Current Totes",
+          "count": 5942
         },
         {
           "value": "Leaves / Lawn Debris",
-          "count": 5044
+          "count": 5762
         },
         {
           "value": "Rodent Control Issue",
-          "count": 4856
+          "count": 5001
         },
         {
           "value": "Trash Ordinance Violation",
-          "count": 4341
+          "count": 4429
         },
         {
           "value": "Recycling Tote Replace",
-          "count": 4060
+          "count": 4167
         },
         {
           "value": "Street Snow Plowing Request",
-          "count": 3788
+          "count": 3790
         },
         {
           "value": "Housing or Building Violations(Interior)",
-          "count": 3003
-        },
-        {
-          "value": "Sewer Issue",
-          "count": 2769
+          "count": 3154
         },
         {
           "value": "Dog Animal Control Issue",
-          "count": 2757
+          "count": 2886
+        },
+        {
+          "value": "Sewer Issue",
+          "count": 2842
         },
         {
           "value": "Tree Pruning Request",
-          "count": 2630
+          "count": 2679
         },
         {
           "value": "Buffalo Water Testing Request",
-          "count": 2519
+          "count": 2548
         },
         {
           "value": "Vacant Lot Cutting",
-          "count": 2468
+          "count": 2476
         },
         {
           "value": "Dead Animal Removal Request",
-          "count": 2229
+          "count": 2318
         },
         {
           "value": "Sidewalk(s) Repair Request",
-          "count": 2219
-        },
-        {
-          "value": "Sign Issue",
-          "count": 2145
+          "count": 2284
         },
         {
           "value": "Illegal Dumping Curb",
-          "count": 2143
+          "count": 2268
+        },
+        {
+          "value": "Sign Issue",
+          "count": 2210
         },
         {
           "value": "Excessive Noise",
-          "count": 2122
+          "count": 2206
         },
         {
           "value": "Fallen Tree, split tree, hanging limb",
-          "count": 2109
+          "count": 2151
         },
         {
           "value": "Police Issue (Other)",
-          "count": 2054
-        },
-        {
-          "value": "Bulk Trash Issue",
-          "count": 2042
+          "count": 2118
         },
         {
           "value": "Signal Out or Flashing",
-          "count": 2032
+          "count": 2098
         },
         {
-          "value": "Tree Removal",
-          "count": 1928
+          "value": "Bulk Trash Issue",
+          "count": 2043
         },
         {
           "value": "Recycling Tote Deliver",
-          "count": 1917
+          "count": 1992
+        },
+        {
+          "value": "Tree Removal",
+          "count": 1971
         },
         {
           "value": "City Parks Issue",
-          "count": 1741
+          "count": 1801
         },
         {
           "value": "Sweeper Request",
-          "count": 1460
-        },
-        {
-          "value": "Street Paving Request",
-          "count": 1412
-        },
-        {
-          "value": "Pick and Pay",
-          "count": 1407
+          "count": 1534
         },
         {
           "value": "Illegal Dumping Private Property / Vacant Lot",
-          "count": 1383
+          "count": 1465
+        },
+        {
+          "value": "Pick and Pay",
+          "count": 1432
+        },
+        {
+          "value": "Street Paving Request",
+          "count": 1432
+        },
+        {
+          "value": "Missed Pickup; 3 Piece Large Trash",
+          "count": 1392
         },
         {
           "value": "Damaged or Missing Street Light Pole",
-          "count": 1334
+          "count": 1386
         },
         {
           "value": "Sign Maintenance",
-          "count": 1283
+          "count": 1335
         },
         {
           "value": "Street Salting Request",
-          "count": 1205
+          "count": 1207
         },
         {
           "value": "Totes Abandon Pickup",
-          "count": 1176
+          "count": 1206
         },
         {
           "value": "Cave In",
-          "count": 1173
+          "count": 1196
         },
         {
           "value": "Abandoned Vehicles (Parking Dept)",
-          "count": 1150
+          "count": 1191
+        },
+        {
+          "value": "Illegal Dumping Street",
+          "count": 1182
         },
         {
           "value": "Sidewalk Snow/Ice Removal Inspection",
           "count": 1116
         },
         {
-          "value": "Illegal Dumping Street",
-          "count": 1099
-        },
-        {
           "value": "Tree Planting Request",
-          "count": 1041
+          "count": 1077
         },
         {
           "value": "Report Flooding",
-          "count": 1027
+          "count": 1049
         },
         {
           "value": "PW Ongoing Construction Issue",
-          "count": 988
+          "count": 1033
         },
         {
           "value": "Signal Issue",
-          "count": 984
+          "count": 1011
         },
         {
           "value": "Right of Way Issue",
-          "count": 968
-        },
-        {
-          "value": "Tree Other",
-          "count": 954
-        },
-        {
-          "value": "Missed Pickup; 3 Piece Large Trash",
-          "count": 950
+          "count": 991
         },
         {
           "value": "Recycling Tote Combo (Exchange Size)",
-          "count": 940
+          "count": 977
+        },
+        {
+          "value": "Tree Other",
+          "count": 974
         },
         {
           "value": "Quality of Life Issue (Other)",
-          "count": 880
+          "count": 901
         },
         {
           "value": "BMHA Issue",
-          "count": 857
+          "count": 884
         },
         {
           "value": "Homeless Concern (Quality of Life Issue)",
-          "count": 856
+          "count": 875
         },
         {
           "value": "Buffalo Water Service Issue",
-          "count": 816
-        },
-        {
-          "value": "Totes Audit",
-          "count": 762
+          "count": 835
         },
         {
           "value": "Board Up request",
-          "count": 759
+          "count": 777
         },
         {
-          "value": "Sidewalk(s) Issue",
-          "count": 668
+          "value": "Totes Audit",
+          "count": 770
+        },
+        {
+          "value": "Signal Timing Issue in City of Buffalo",
+          "count": 684
         },
         {
           "value": "Senior or Disabled Citizen, TV/Electronics Pickup Request",
-          "count": 650
+          "count": 683
+        },
+        {
+          "value": "Sidewalk(s) Issue",
+          "count": 670
+        },
+        {
+          "value": "Recycling Tote Abandon Pickup",
+          "count": 656
         },
         {
           "value": "Wildlife Control Issue",
           "count": 646
         },
         {
-          "value": "Recycling Tote Abandon Pickup",
-          "count": 645
-        },
-        {
-          "value": "Signal Timing Issue in City of Buffalo",
-          "count": 633
+          "value": "Neighborhood Traffic Calming",
+          "count": 612
         },
         {
           "value": "Other Hole in Road",
-          "count": 599
+          "count": 612
         },
         {
-          "value": "Neighborhood Traffic Calming",
-          "count": 570
+          "value": "Pavement Marking Issue",
+          "count": 571
         },
         {
           "value": "Street Snow Plowing Issue",
           "count": 529
         },
         {
-          "value": "Pavement Marking Issue",
-          "count": 527
-        },
-        {
           "value": "Public Works User Fee Issue",
-          "count": 469
+          "count": 486
         },
         {
           "value": "Privately Owned Property, Abandoned Vehicle",
-          "count": 455
+          "count": 469
         },
         {
           "value": "Speeding Issue(s)",
-          "count": 407
+          "count": 417
         },
         {
           "value": "Buffalo Water Service Request",
-          "count": 401
+          "count": 411
         },
         {
           "value": "Basement Flooding Issue",
-          "count": 396
+          "count": 407
         },
         {
           "value": "License Concern",
-          "count": 355
+          "count": 372
+        },
+        {
+          "value": "Fire Hydrant Issue",
+          "count": 336
         },
         {
           "value": "Weather Emergency Trash Pick Up - 9/3/2026 Event",
@@ -471,23 +476,19 @@
         },
         {
           "value": "Loitering",
-          "count": 321
-        },
-        {
-          "value": "Fire Hydrant Issue",
-          "count": 320
+          "count": 332
         },
         {
           "value": "Graffiti Private Property",
-          "count": 307
+          "count": 319
         },
         {
           "value": "PW Missing Manhole Cover",
-          "count": 293
+          "count": 303
         },
         {
           "value": "Bees and Hornets Animal Control Issue",
-          "count": 272
+          "count": 277
         },
         {
           "value": "Personal Wildlife Trap Report",
@@ -495,15 +496,19 @@
         },
         {
           "value": "Curbs Replacement Request",
-          "count": 260
+          "count": 263
         },
         {
           "value": "Stump Removal",
-          "count": 254
+          "count": 260
         },
         {
           "value": "Chicken Issue",
-          "count": 244
+          "count": 257
+        },
+        {
+          "value": "Heating or A/C Issues(Interior)",
+          "count": 247
         },
         {
           "value": "Sidewalk Snow Removal Inspection",
@@ -511,111 +516,107 @@
         },
         {
           "value": "ATV and or Dirt Bike",
-          "count": 222
-        },
-        {
-          "value": "Heating or A/C Issues(Interior)",
-          "count": 217
-        },
-        {
-          "value": "TV and Electronic Waste at Curb",
-          "count": 211
-        },
-        {
-          "value": "Recycling Tote Pickup",
-          "count": 202
+          "count": 225
         },
         {
           "value": "Fruit Belt Neighborhood Residential Parking Permit - Visitor Pass",
-          "count": 201
+          "count": 219
+        },
+        {
+          "value": "TV and Electronic Waste at Curb",
+          "count": 213
+        },
+        {
+          "value": "Recycling Tote Pickup",
+          "count": 212
         },
         {
           "value": "Tree Pruning Private Property",
+          "count": 202
+        },
+        {
+          "value": "Olmsted Parks Issue",
           "count": 199
         },
         {
           "value": "Parking Single Meter Issue(s)",
-          "count": 194
-        },
-        {
-          "value": "Olmsted Parks Issue",
-          "count": 191
+          "count": 196
         },
         {
           "value": "Parking Mobile App Issue(s)",
-          "count": 190
+          "count": 192
         },
         {
           "value": "Basketball Hoop in Street",
-          "count": 182
+          "count": 187
         },
         {
           "value": "Fallen Tree Inspection on Private Property",
-          "count": 169
+          "count": 176
+        },
+        {
+          "value": "Shopping Carts (Impact Team)",
+          "count": 170
+        },
+        {
+          "value": "Noise Nuisance (Loud Music)",
+          "count": 164
         },
         {
           "value": "General Impact Team Request",
           "count": 162
         },
         {
-          "value": "Shopping Carts (Impact Team)",
-          "count": 161
-        },
-        {
-          "value": "Noise Nuisance (Loud Music)",
-          "count": 156
-        },
-        {
           "value": "Pools and Splashpads Issue",
-          "count": 145
+          "count": 148
         },
         {
           "value": "Park Garbage Pickup",
-          "count": 130
+          "count": 134
         },
         {
           "value": "Neighborhood CleanUp Request",
-          "count": 127
+          "count": 128
         },
         {
           "value": "City Park Tree Issue",
-          "count": 124
+          "count": 127
         },
         {
           "value": "Circles Medians Triangles Issues (Contractor)",
+          "count": 124
+        },
+        {
+          "value": "New Sidewalk/Ramp",
           "count": 118
+        },
+        {
+          "value": "Electrical Violation (Interior)",
+          "count": 117
         },
         {
           "value": "Senior or Disabled Citizen, TV Pickup Request",
           "count": 117
         },
         {
-          "value": "New Sidewalk/Ramp",
+          "value": "BPD Request Board Up/Cleanup Task, For Impact Team",
           "count": 115
         },
         {
-          "value": "Electrical Violation (Interior)",
-          "count": 110
-        },
-        {
           "value": "General Fire Issue",
-          "count": 106
+          "count": 111
         },
         {
           "value": "Fridge Removal",
-          "count": 103
+          "count": 108
+        },
+        {
+          "value": "Down Wire(s)",
+          "count": 105
         },
         {
           "value": "Parking Pay Station Issue(s)",
           "count": 101
-        },
-        {
-          "value": "Down Wire(s)",
-          "count": 96
-        },
-        {
-          "value": "BPD Request Board Up/Cleanup Task, For Impact Team",
-          "count": 93
         },
         {
           "value": "Rental Registration",
@@ -626,48 +627,48 @@
           "count": 87
         },
         {
+          "value": "Buffalo Fire Prevention Request",
+          "count": 84
+        },
+        {
           "value": "Damage from Snow Removal",
           "count": 84
         },
         {
-          "value": "Buffalo Fire Prevention Request",
-          "count": 79
+          "value": "Real Estate Issue",
+          "count": 80
         },
         {
-          "value": "Real Estate Issue",
-          "count": 79
+          "value": "Buffalo Place Park Issue",
+          "count": 73
+        },
+        {
+          "value": "Christmas Tree Removal",
+          "count": 73
+        },
+        {
+          "value": "Parks Buildings Maintenance",
+          "count": 73
         },
         {
           "value": "Sweeper Issue",
           "count": 73
         },
         {
-          "value": "Christmas Tree Removal",
-          "count": 72
-        },
-        {
-          "value": "Parks Buildings Maintenance",
-          "count": 70
-        },
-        {
-          "value": "Buffalo Place Park Issue",
-          "count": 67
+          "value": "Curb - Metal Protruding Issue",
+          "count": 65
         },
         {
           "value": "Property Issue(s) (Quality of Life Issue)",
-          "count": 64
-        },
-        {
-          "value": "Curb - Metal Protruding Issue",
-          "count": 59
+          "count": 65
         },
         {
           "value": "Graffiti, City Property or Right of Way (Impact Team)",
-          "count": 56
+          "count": 60
         },
         {
           "value": "Shoreline Trail, North Buffalo Rails to Trails, Jesse Kregal Pathway Issue",
-          "count": 55
+          "count": 57
         },
         {
           "value": "Bridge Issue",
@@ -675,46 +676,58 @@
         },
         {
           "value": "Panhandling",
-          "count": 50
+          "count": 51
         },
         {
           "value": "Ice Rink Issue",
-          "count": 47
-        },
-        {
-          "value": "Erie Basin Marina Issue",
-          "count": 45
-        },
-        {
-          "value": "Electrical Violation (Exterior)",
-          "count": 44
+          "count": 50
         },
         {
           "value": "Naval Park Issue",
-          "count": 43
+          "count": 49
+        },
+        {
+          "value": "Erie Basin Marina Issue",
+          "count": 48
+        },
+        {
+          "value": "Electrical Violation (Exterior)",
+          "count": 46
         },
         {
           "value": "Sneakers Hanging",
-          "count": 43
+          "count": 44
+        },
+        {
+          "value": "Waterfront Issues",
+          "count": 42
         },
         {
           "value": "Building Maintenance",
-          "count": 37
+          "count": 39
         },
         {
           "value": "Rain Barrels",
           "count": 37
         },
         {
-          "value": "Waterfront Issues",
-          "count": 36
+          "value": "Abandoned Vehicles",
+          "count": 35
         },
         {
-          "value": "Abandoned Vehicles",
-          "count": 34
+          "value": "Ralph Wilson Park Issue",
+          "count": 35
+        },
+        {
+          "value": "Union Ship Canal Issue (BUDC)",
+          "count": 35
         },
         {
           "value": "Buffalo Water Billing Request",
+          "count": 34
+        },
+        {
+          "value": "DPIS Personnel Complaint",
           "count": 34
         },
         {
@@ -722,35 +735,27 @@
           "count": 33
         },
         {
-          "value": "DPIS Personnel Complaint",
-          "count": 32
-        },
-        {
           "value": "Graffiti issue",
           "count": 32
         },
         {
-          "value": "Ralph Wilson Park Issue",
-          "count": 32
-        },
-        {
-          "value": "Union Ship Canal Issue (BUDC)",
-          "count": 31
-        },
-        {
           "value": "Heating or A/C Issues(Exterior)",
-          "count": 29
+          "count": 31
         },
         {
           "value": "Unlicensed Street Vendor",
           "count": 29
         },
         {
+          "value": "Johnnie B Wiley Issue (BPS)",
+          "count": 27
+        },
+        {
           "value": "Bike Rack Issue",
           "count": 26
         },
         {
-          "value": "Johnnie B Wiley Issue (BPS)",
+          "value": "Tifft Nature Preserve Issue (Buffalo Museum of Science)",
           "count": 24
         },
         {
@@ -763,10 +768,6 @@
         },
         {
           "value": "Snow-Bank Removal",
-          "count": 21
-        },
-        {
-          "value": "Tifft Nature Preserve Issue (Buffalo Museum of Science)",
           "count": 21
         },
         {
@@ -783,7 +784,11 @@
         },
         {
           "value": "Outer Harbor Parkway (Empire State Development Corp)",
-          "count": 14
+          "count": 15
+        },
+        {
+          "value": "Pat Sole Park (Peace Bridge Authority)",
+          "count": 13
         },
         {
           "value": "Report Bridge Flooding",
@@ -794,8 +799,8 @@
           "count": 13
         },
         {
-          "value": "Pat Sole Park (Peace Bridge Authority)",
-          "count": 11
+          "value": "Bike Rack Request",
+          "count": 12
         },
         {
           "value": "General City Clerk Issue",
@@ -808,10 +813,6 @@
         {
           "value": "Signal Issue DoT",
           "count": 10
-        },
-        {
-          "value": "Bike Rack Request",
-          "count": 9
         },
         {
           "value": "Report Technical Issue for Buff311 App",
@@ -831,7 +832,7 @@
         },
         {
           "value": "Compensation & Benefits Issue",
-          "count": 4
+          "count": 5
         },
         {
           "value": "Unregistered Vehicle",
@@ -850,11 +851,19 @@
           "count": 2
         },
         {
-          "value": "FireHydrant",
-          "count": 1
+          "value": "Illegal Dumping",
+          "count": 2
         },
         {
-          "value": "Illegal Dumping",
+          "value": "Livestock Issue",
+          "count": 2
+        },
+        {
+          "value": "Short Term Rental Issue",
+          "count": 2
+        },
+        {
+          "value": "FireHydrant",
           "count": 1
         },
         {
@@ -862,19 +871,15 @@
           "count": 1
         },
         {
-          "value": "Livestock Issue",
-          "count": 1
-        },
-        {
           "value": "New Americans Request",
           "count": 1
         },
         {
-          "value": "Short Term Rental Issue",
+          "value": "Snow Removal Concern",
           "count": 1
         },
         {
-          "value": "Snow Removal Concern",
+          "value": "Snow Removal Obstruction / Illegal Snow Parking",
           "count": 1
         },
         {
@@ -896,15 +901,15 @@
       "values": [
         {
           "value": "Closed",
-          "count": 197812
+          "count": 204626
         },
         {
           "value": "New",
-          "count": 6275
+          "count": 6725
         },
         {
           "value": "In Progress",
-          "count": 4692
+          "count": 4632
         },
         {
           "value": "On Hold",
@@ -920,7 +925,7 @@
       "name": "status_description",
       "type": "VARCHAR",
       "description": "The status description of the 311 service request",
-      "null_pct": 11.9,
+      "null_pct": 12.0,
       "distinct": 158,
       "examples": [
         "Public Works Engineering will be notified of this request.",
@@ -933,19 +938,19 @@
       "type": "TIMESTAMP",
       "description": "The date and time the case created by the 311 service request was closed by the responsible department",
       "null_pct": 5.3,
-      "min": "2024-05-14 19:27",
-      "max": "2026-10-27 22:33"
+      "min": "2024-05-14 15:27",
+      "max": "2026-12-07 22:22"
     },
     {
       "name": "assessedstreet",
       "type": "VARCHAR",
       "description": "The street associated with the 311 request",
       "null_pct": 0.4,
-      "distinct": 1596,
+      "distinct": 1599,
       "examples": [
-        "FOLGER",
-        "DARTMOUTH",
-        "WESLEY"
+        "MULBERRY",
+        "DOAT",
+        "OXFORD"
       ]
     },
     {
@@ -953,7 +958,7 @@
       "type": "VARCHAR",
       "description": "The street associated with the 311 request",
       "null_pct": 0.3,
-      "distinct": 4230,
+      "distinct": 4235,
       "examples": [
         "Mulberry St",
         "Doat St",
@@ -969,7 +974,7 @@
       "values": [
         {
           "value": "Buffalo",
-          "count": 204273
+          "count": 211240
         },
         {
           "value": "Cheektowaga",
@@ -977,11 +982,11 @@
         },
         {
           "value": "Amherst",
-          "count": 28
+          "count": 30
         },
         {
           "value": "Tonawanda",
-          "count": 25
+          "count": 28
         },
         {
           "value": "Lackawanna",
@@ -1006,7 +1011,7 @@
       "values": [
         {
           "value": "NY",
-          "count": 204026
+          "count": 211011
         }
       ]
     },
@@ -1014,84 +1019,84 @@
       "name": "zip",
       "type": "VARCHAR",
       "description": "The 5-digit zip code where the property referenced in the 311 service request is located",
-      "null_pct": 5.3,
+      "null_pct": 5.1,
       "distinct": 20,
       "values": [
         {
           "value": "14215",
-          "count": 24899
+          "count": 25784
         },
         {
           "value": "14213",
-          "count": 17801
+          "count": 18504
         },
         {
           "value": "14211",
-          "count": 17652
+          "count": 18148
         },
         {
           "value": "14206",
-          "count": 15974
+          "count": 16497
         },
         {
           "value": "14220",
-          "count": 15586
+          "count": 16209
         },
         {
           "value": "14207",
-          "count": 15062
+          "count": 15555
         },
         {
           "value": "14216",
-          "count": 14940
+          "count": 15509
         },
         {
           "value": "14214",
-          "count": 14622
+          "count": 15245
         },
         {
           "value": "14210",
-          "count": 11069
+          "count": 11446
         },
         {
           "value": "14208",
-          "count": 8767
+          "count": 9025
         },
         {
           "value": "14222",
-          "count": 8490
-        },
-        {
-          "value": "14212",
-          "count": 7538
+          "count": 8874
         },
         {
           "value": "14201",
-          "count": 7517
+          "count": 7834
+        },
+        {
+          "value": "14212",
+          "count": 7790
         },
         {
           "value": "14204",
-          "count": 6671
+          "count": 6907
         },
         {
           "value": "14209",
-          "count": 5215
+          "count": 5421
         },
         {
           "value": "14202",
-          "count": 3429
+          "count": 3569
         },
         {
           "value": "14203",
-          "count": 2281
+          "count": 2360
         },
         {
           "value": "14218",
-          "count": 142
+          "count": 150
         },
         {
           "value": "14225",
-          "count": 101
+          "count": 104
         },
         {
           "value": "14223",
@@ -1124,11 +1129,11 @@
       "values": [
         {
           "value": false,
-          "count": 203873
+          "count": 210917
         },
         {
           "value": true,
-          "count": 4915
+          "count": 5075
         }
       ]
     },
@@ -1141,39 +1146,39 @@
       "values": [
         {
           "value": "LOVEJOY",
-          "count": 27028
+          "count": 27832
         },
         {
           "value": "FILLMORE",
-          "count": 26331
+          "count": 27294
         },
         {
           "value": "ELLICOTT",
-          "count": 24270
+          "count": 25068
         },
         {
           "value": "MASTEN",
-          "count": 24074
+          "count": 24821
         },
         {
           "value": "NIAGARA",
-          "count": 22095
+          "count": 22932
         },
         {
           "value": "SOUTH",
-          "count": 21992
+          "count": 22777
         },
         {
           "value": "DELAWARE",
-          "count": 21762
-        },
-        {
-          "value": "NORTH",
-          "count": 19534
+          "count": 22687
         },
         {
           "value": "UNIVERSITY",
-          "count": 19447
+          "count": 20148
+        },
+        {
+          "value": "NORTH",
+          "count": 20145
         }
       ]
     },
@@ -1181,148 +1186,148 @@
       "name": "planningneighborhood",
       "type": "VARCHAR",
       "description": "The planning neighborhood where the property referenced in the 311 service request is located",
-      "null_pct": 2.4,
+      "null_pct": 2.3,
       "distinct": 35,
       "values": [
         {
-          "value": "Broadway Fillmore",
-          "count": 11569
+          "value": "North Park",
+          "count": 11965
         },
         {
-          "value": "North Park",
-          "count": 11501
+          "value": "Broadway Fillmore",
+          "count": 11952
         },
         {
           "value": "South Park",
-          "count": 10881
+          "count": 11325
         },
         {
           "value": "Elmwood Bidwell",
-          "count": 10350
+          "count": 10775
         },
         {
           "value": "Kensington-Bailey",
-          "count": 9291
+          "count": 9636
         },
         {
           "value": "Lovejoy",
-          "count": 8466
+          "count": 8735
         },
         {
           "value": "West Side",
-          "count": 8211
+          "count": 8557
         },
         {
           "value": "Genesee-Moselle",
-          "count": 7816
+          "count": 8031
         },
         {
           "value": "Schiller Park",
-          "count": 7542
+          "count": 7772
         },
         {
           "value": "University Heights",
-          "count": 7445
+          "count": 7719
         },
         {
           "value": "Elmwood Bryant",
-          "count": 7200
+          "count": 7487
         },
         {
           "value": "Riverside",
-          "count": 6753
+          "count": 6937
         },
         {
           "value": "Upper West Side",
-          "count": 6513
+          "count": 6746
         },
         {
           "value": "Seneca-Cazenovia",
-          "count": 6504
+          "count": 6710
         },
         {
           "value": "Masten Park",
-          "count": 6415
+          "count": 6601
         },
         {
           "value": "Parkside",
-          "count": 5900
+          "count": 6127
         },
         {
           "value": "Hopkins-Tifft",
-          "count": 5424
+          "count": 5614
         },
         {
           "value": "Kaisertown",
-          "count": 5099
+          "count": 5252
         },
         {
           "value": "Kenfield",
-          "count": 5037
-        },
-        {
-          "value": "Delavan Grider",
-          "count": 4781
+          "count": 5181
         },
         {
           "value": "Central Park",
-          "count": 4751
+          "count": 4941
         },
         {
-          "value": "Hamlin Park",
-          "count": 4546
+          "value": "Delavan Grider",
+          "count": 4931
         },
         {
           "value": "Fillmore-Leroy",
-          "count": 4544
+          "count": 4697
+        },
+        {
+          "value": "Hamlin Park",
+          "count": 4685
         },
         {
           "value": "Allentown",
-          "count": 4154
+          "count": 4328
         },
         {
           "value": "Central",
-          "count": 3746
+          "count": 3900
         },
         {
           "value": "Grant-Amherst",
-          "count": 3647
+          "count": 3758
         },
         {
           "value": "MLK Park",
-          "count": 3524
+          "count": 3623
         },
         {
           "value": "Lower West Side",
-          "count": 3465
+          "count": 3596
         },
         {
           "value": "Seneca Babcock",
-          "count": 3356
+          "count": 3455
         },
         {
           "value": "Fruit Belt",
-          "count": 3228
+          "count": 3327
         },
         {
           "value": "Black Rock",
-          "count": 2828
+          "count": 2930
         },
         {
           "value": "West Hertel",
-          "count": 2544
+          "count": 2657
         },
         {
           "value": "Pratt-Willert",
-          "count": 2447
+          "count": 2524
         },
         {
           "value": "First Ward",
-          "count": 2262
+          "count": 2361
         },
         {
           "value": "Ellicott",
-          "count": 2004
+          "count": 2082
         }
       ]
     },
@@ -1330,28 +1335,28 @@
       "name": "planningsector",
       "type": "VARCHAR",
       "description": "The planning sector where the property referenced in the 311 service request is located",
-      "null_pct": 2.4,
+      "null_pct": 2.3,
       "distinct": 5,
       "values": [
         {
           "value": "EAST",
-          "count": 67759
+          "count": 69828
         },
         {
           "value": "NORTH",
-          "count": 58820
+          "count": 60983
         },
         {
           "value": "WEST",
-          "count": 39893
+          "count": 41489
         },
         {
           "value": "SOUTH",
-          "count": 33526
+          "count": 34717
         },
         {
           "value": "CENTRAL",
-          "count": 3746
+          "count": 3900
         }
       ]
     },
@@ -1359,28 +1364,28 @@
       "name": "policedistrict",
       "type": "VARCHAR",
       "description": "The police district where the property referenced in the 311 service request is located",
-      "null_pct": 2.4,
+      "null_pct": 2.3,
       "distinct": 5,
       "values": [
         {
           "value": "District D",
-          "count": 53416
+          "count": 55416
         },
         {
           "value": "District E",
-          "count": 43623
+          "count": 45082
         },
         {
           "value": "District C",
-          "count": 36483
+          "count": 37594
         },
         {
           "value": "District A",
-          "count": 35878
+          "count": 37149
         },
         {
           "value": "District B",
-          "count": 34435
+          "count": 35767
         }
       ]
     },

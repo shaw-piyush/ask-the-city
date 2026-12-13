@@ -67,7 +67,7 @@ def test_success_sends_expected_request():
     client.messages.create.assert_called_once()
     kwargs = client.messages.create.call_args.kwargs
     assert kwargs["model"] == MODEL
-    assert kwargs["max_tokens"] == 800
+    assert kwargs["max_tokens"] == 1500
     assert kwargs["timeout"] == 20.0
     assert kwargs["tool_choice"] == {"type": "tool", "name": ANSWER_TOOL_NAME}
     assert kwargs["tools"] == [
@@ -243,3 +243,23 @@ def test_base_api_error_raises_unavailable():
 
     with pytest.raises(LLMUnavailable, match="something went wrong"):
         AnthropicLLM(client, MODEL).answer("q", SCHEMA_CARD)
+
+
+def test_truncated_answer_raises_clear_output_error():
+    # A cut-off tool call arrives with stop_reason "max_tokens" and partial input.
+    partial = {"sql": "SELECT count(*) FROM requests_311", "chart_type": "number"}
+    response = _response([_tool_block(partial)])
+    response.stop_reason = "max_tokens"
+    client = _client(response)
+
+    with pytest.raises(LLMOutputError, match="cut off at the 1500-token output limit"):
+        AnthropicLLM(client, MODEL).answer("q", SCHEMA_CARD)
+
+
+def test_complete_answer_with_tool_use_stop_reason_passes():
+    response = _response([_tool_block(VALID_INPUT)])
+    response.stop_reason = "tool_use"
+    client = _client(response)
+
+    result = AnthropicLLM(client, MODEL).answer("q", SCHEMA_CARD)
+    assert result.answer.sql == VALID_INPUT["sql"]
