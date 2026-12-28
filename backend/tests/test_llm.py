@@ -138,3 +138,41 @@ def test_quoted_identifier_at_end_is_kept():
 def test_sql_of_only_a_semicolon_is_rejected():
     with pytest.raises(LLMOutputError, match="empty"):
         parse_answer(dict(BASE, sql=" ; "))
+
+
+REFUSAL = {
+    "sql": None,
+    "chart_type": None,
+    "x": None,
+    "y": None,
+    "series": None,
+    "title": None,
+    "explanation": None,
+    "cannot_answer": "The table has no weather data.",
+}
+
+
+def test_refusal_with_null_chart_fields_is_valid():
+    a = parse_answer(REFUSAL)
+    assert a.cannot_answer == "The table has no weather data."
+    assert (a.chart_type, a.title, a.explanation) == ("table", "", "")
+
+
+def test_refusal_keeps_chart_fields_the_model_gave():
+    a = parse_answer(dict(REFUSAL, chart_type="number", title="Weather", explanation="n/a"))
+    assert (a.chart_type, a.title, a.explanation) == ("number", "Weather", "n/a")
+
+
+@pytest.mark.parametrize("field", ["chart_type", "title", "explanation"])
+def test_answer_with_sql_still_needs_chart_fields(field):
+    raw = dict(BASE, sql="SELECT count(*) AS n FROM requests_311")
+    raw[field] = None
+    with pytest.raises(LLMOutputError, match=f"needs {field}"):
+        parse_answer(raw)
+
+
+def test_chart_fields_stay_required_keys_in_the_tool_schema():
+    from app.llm import LLMAnswer
+
+    required = set(LLMAnswer.model_json_schema()["required"])
+    assert {"chart_type", "title", "explanation", "sql", "cannot_answer"} <= required

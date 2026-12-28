@@ -263,3 +263,29 @@ def test_complete_answer_with_tool_use_stop_reason_passes():
 
     result = AnthropicLLM(client, MODEL).answer("q", SCHEMA_CARD)
     assert result.answer.sql == VALID_INPUT["sql"]
+
+
+def test_invalid_answer_error_carries_billed_usage():
+    bad = dict(VALID_INPUT, chart_type="pie")
+    client = _client(_response([_tool_block(bad)], input_tokens=300, output_tokens=40,
+                               cache_read_input_tokens=8000))
+    with pytest.raises(LLMOutputError) as info:
+        AnthropicLLM(client, MODEL).answer("q", SCHEMA_CARD)
+    assert info.value.usage.input_tokens == 300
+    assert info.value.usage.output_tokens == 40
+    assert info.value.usage.cache_read_input_tokens == 8000
+
+
+def test_missing_tool_call_error_carries_billed_usage():
+    text = SimpleNamespace(type="text", text="hello")
+    client = _client(_response([text], input_tokens=50, output_tokens=5))
+    with pytest.raises(LLMOutputError, match="no answer tool call") as info:
+        AnthropicLLM(client, MODEL).answer("q", SCHEMA_CARD)
+    assert info.value.usage.output_tokens == 5
+
+
+def test_refusal_with_null_chart_fields_from_the_api():
+    refusal = {"sql": None, "chart_type": None, "x": None, "y": None, "series": None,
+               "title": None, "explanation": None, "cannot_answer": "No weather data."}
+    result = AnthropicLLM(_client(_response([_tool_block(refusal)])), MODEL).answer("q", SCHEMA_CARD)
+    assert result.answer.cannot_answer == "No weather data."

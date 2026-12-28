@@ -10,7 +10,14 @@ if TYPE_CHECKING:
 
 
 class LLMOutputError(Exception):
-    """The model's answer could not be parsed or is internally inconsistent."""
+    """The model's answer could not be parsed or is internally inconsistent.
+
+    `usage` holds the tokens the failed call was billed for, when the response arrived.
+    """
+
+    def __init__(self, message: str, usage: "TokenUsage | None" = None):
+        super().__init__(message)
+        self.usage = usage
 
 
 class LLMUnavailable(Exception):
@@ -19,12 +26,14 @@ class LLMUnavailable(Exception):
 
 class LLMAnswer(BaseModel):
     sql: str | None
-    chart_type: Literal["line", "bar", "grouped_bar", "table", "number"]
+    # chart_type, title and explanation stay required keys but may be null, so a
+    # refusal (cannot_answer set) doesn't fail on fields that are never shown.
+    chart_type: Literal["line", "bar", "grouped_bar", "table", "number"] | None
     x: str | None
     y: str | None
     series: str | None
-    title: str
-    explanation: str
+    title: str | None
+    explanation: str | None
     cannot_answer: str | None
 
     @field_validator("sql")
@@ -49,6 +58,21 @@ class LLMAnswer(BaseModel):
             raise ValueError("set exactly one of sql and cannot_answer, not both")
         if self.sql is None and self.cannot_answer is None:
             raise ValueError("set exactly one of sql and cannot_answer, got neither")
+        if self.sql is not None:
+            missing = [
+                name
+                for name in ("chart_type", "title", "explanation")
+                if getattr(self, name) is None
+            ]
+            if missing:
+                raise ValueError(f"an answer with sql needs {', '.join(missing)}")
+        else:
+            if self.chart_type is None:
+                self.chart_type = "table"
+            if self.title is None:
+                self.title = ""
+            if self.explanation is None:
+                self.explanation = ""
         return self
 
 
@@ -198,9 +222,11 @@ class AnthropicLLM:
         except anthropic.APIError as e:
             raise LLMUnavailable(f"the model provider returned an error: {e}") from e
 
+        usage = _usage(response)
         if getattr(response, "stop_reason", None) == "max_tokens":
             raise LLMOutputError(
-                f"the answer was cut off at the {self.max_tokens}-token output limit"
+                f"the answer was cut off at the {self.max_tokens}-token output limit",
+                usage=usage,
             )
 
         tool_input = None
@@ -212,19 +238,24 @@ class AnthropicLLM:
                 tool_input = block.input
                 break
         if tool_input is None:
-            raise LLMOutputError("the model response has no answer tool call")
+            raise LLMOutputError("the model response has no answer tool call", usage=usage)
 
-        answer = parse_answer(tool_input)
-        usage = response.usage
-        return LLMResult(
-            answer=answer,
-            usage=TokenUsage(
-                input_tokens=usage.input_tokens,
-                output_tokens=usage.output_tokens,
-                cache_read_input_tokens=_count(usage, "cache_read_input_tokens"),
-                cache_creation_input_tokens=_count(usage, "cache_creation_input_tokens"),
-            ),
-        )
+        try:
+            answer = parse_answer(tool_input)
+        except LLMOutputError as e:
+            raise LLMOutputError(str(e), usage=usage) from e
+        return LLMResult(answer=answer, usage=usage)
+
+
+def _usage(response: object) -> TokenUsage:
+    """The billed token counts of a response; zeros when the response has no usage."""
+    usage = getattr(response, "usage", None)
+    return TokenUsage(
+        input_tokens=_count(usage, "input_tokens"),
+        output_tokens=_count(usage, "output_tokens"),
+        cache_read_input_tokens=_count(usage, "cache_read_input_tokens"),
+        cache_creation_input_tokens=_count(usage, "cache_creation_input_tokens"),
+    )
 
 
 def _count(usage: object, name: str) -> int:

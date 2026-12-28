@@ -1,0 +1,305 @@
+:root {
+  --text: #1a1a1a;
+  --muted: #555;
+  --bg: #fff;
+  --accent: #2563eb;
+  --border: #d1d5db;
+  --surface: #f3f4f6;
+  --space: 16px;
+  line-height: 1.5;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--accent);
+}
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px var(--space);
+}
+
+.header h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.header p {
+  margin: 0 0 8px;
+  max-width: 65ch;
+}
+
+.header .dataset,
+.notice,
+.status {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.main {
+  min-height: 200px;
+  margin-top: 24px;
+}
+
+.question-box {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+}
+
+.question-box input {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #6b7280;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.question-box button {
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.question-box button:disabled {
+  background: #e5e7eb;
+  color: var(--muted);
+}
+
+.question-count {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.demo-chips-label {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.chip {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 0.8125rem;
+}
+
+.chip:hover:enabled {
+  background: var(--surface);
+}
+
+.chip[aria-pressed="true"],
+.chip[aria-pressed="true"]:hover:enabled {
+  border-color: var(--accent);
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.chip:disabled {
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.demo-picker {
+  display: none;
+  margin-top: 10px;
+}
+
+.demo-picker select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.results {
+  margin-top: 24px;
+}
+
+.dimmed {
+  opacity: 0.45;
+}
+
+.how-it-works {
+  margin-top: 32px;
+  padding-top: var(--space);
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+
+.how-it-works h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.how-it-works ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how-it-works li:not(:last-child)::after {
+  content: "→";
+  margin-left: 8px;
+  color: var(--muted);
+}
+
+.footer {
+  display: flex;
+  gap: var(--space);
+  margin-top: var(--space);
+  font-size: 0.875rem;
+}
+
+.answer-title {
+  margin: 0 0 var(--space);
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.sql-toggle,
+.sql-copy {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 0.875rem;
+}
+
+.answer-panel {
+  margin: var(--space) 0;
+}
+
+.answer-error {
+  padding: var(--space);
+  border-left: 4px solid #b91c1c;
+  background: #fef2f2;
+}
+
+.chart-note,
+.answer-meta {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.number-view {
+  margin: var(--space) 0;
+}
+
+.number-value {
+  font-size: 3rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-scroll {
+  max-height: 32rem;
+  overflow: auto;
+  border: 1px solid #e5e7eb;
+}
+
+.data-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.875rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 6px 10px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.data-table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+}
+
+.data-table th.num,
+.data-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sql-body pre {
+  overflow-x: auto;
+  padding: var(--space);
+  background: #f5f5f5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+}
+
+/* On phones a native dropdown replaces the chips, so the chart stays near the top. */
+@media (max-width: 639px) {
+  .page {
+    padding-top: 20px;
+  }
+
+  .header h1 {
+    font-size: 1.625rem;
+  }
+
+  .demo-chips {
+    display: none;
+  }
+
+  .demo-picker {
+    display: block;
+  }
+}

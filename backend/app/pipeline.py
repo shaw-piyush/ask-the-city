@@ -14,6 +14,7 @@ from app.llm import (
     LLMResult,
     LLMUnavailable,
     RepairContext,
+    TokenUsage,
 )
 
 LLM_UNAVAILABLE_MESSAGE = (
@@ -52,6 +53,13 @@ class AskTrace:
     output_tokens: int = 0
     cache_read_input_tokens: int = 0
     cache_creation_input_tokens: int = 0
+    error: str | None = None
+
+    def add_usage(self, usage: "TokenUsage") -> None:
+        self.input_tokens += usage.input_tokens
+        self.output_tokens += usage.output_tokens
+        self.cache_read_input_tokens += usage.cache_read_input_tokens
+        self.cache_creation_input_tokens += usage.cache_creation_input_tokens
 
 
 def _first_line(text: str, limit: int = ERROR_DETAIL_CHARS) -> str:
@@ -74,17 +82,22 @@ def _call_llm(
     try:
         result: LLMResult = llm.answer(question, schema_card, repair_context)
     except LLMUnavailable as e:
+        trace.error = _error_detail(e)
         raise AskError(503, "llm_unavailable", LLM_UNAVAILABLE_MESSAGE) from e
     except LLMOutputError as e:
+        trace.error = _error_detail(e)
+        if e.usage is not None:
+            trace.add_usage(e.usage)
         raise AskError(503, "llm_unavailable", LLM_INVALID_MESSAGE) from e
     finally:
         trace.llm_ms += (time.perf_counter() - start) * 1000
-    usage = result.usage
-    trace.input_tokens += usage.input_tokens
-    trace.output_tokens += usage.output_tokens
-    trace.cache_read_input_tokens += usage.cache_read_input_tokens
-    trace.cache_creation_input_tokens += usage.cache_creation_input_tokens
+    trace.add_usage(result.usage)
     return result.answer
+
+
+def _error_detail(e: Exception) -> str:
+    """`ClassName: first line of the message`, short enough for one log line."""
+    return f"{type(e).__name__}: {_first_line(str(e))}"
 
 
 def _run(

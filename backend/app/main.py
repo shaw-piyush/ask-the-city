@@ -118,6 +118,7 @@ def _log_ask(
                 "status": status,
                 "outcome": outcome,
                 "cached": cached,
+                "error": trace.error,
                 "llm_calls": trace.llm_calls,
                 "timing_ms": {
                     "llm": round(trace.llm_ms),
@@ -245,9 +246,12 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None) -> Fast
                 )
                 cache.put(question, body)
         except AskError as e:
+            if trace.error is None:
+                trace.error = f"{e.code}: {e.message}"[:300]
             _log_ask(question, e.status, e.code, cached, trace, start)
             return error_response(e.status, e.code, e.message)
-        except Exception:
+        except Exception as e:
+            trace.error = type(e).__name__
             _log_ask(question, 500, "internal_error", cached, trace, start)
             raise
         _log_ask(question, 200, "ok", cached, trace, start)

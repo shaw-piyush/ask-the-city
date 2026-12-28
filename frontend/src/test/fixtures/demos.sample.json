@@ -1,0 +1,255 @@
+{
+  "answers": [
+    {
+      "question": "How many 311 requests were filed each month since May 2024?",
+      "sql": "SELECT strftime(date_trunc('month', created_at), '%Y-%m') AS month, count(*) AS requests FROM requests_311 WHERE duplicate_request IS NOT TRUE AND date_trunc('month', created_at) < date_trunc('month', (SELECT max(created_at) FROM requests_311)) GROUP BY 1 ORDER BY 1",
+      "chart": {
+        "type": "line",
+        "x": "month",
+        "y": "requests",
+        "series": null,
+        "title": "311 requests filed per month since May 2024"
+      },
+      "columns": [
+        "month",
+        "requests"
+      ],
+      "rows": [
+        [
+          "2024-05",
+          10137
+        ],
+        [
+          "2024-06",
+          7155
+        ],
+        [
+          "2024-07",
+          8456
+        ],
+        [
+          "2024-08",
+          7317
+        ],
+        [
+          "2024-09",
+          5991
+        ],
+        [
+          "2024-10",
+          5374
+        ]
+      ],
+      "row_count": 6,
+      "truncated": false,
+      "explanation": "Counts non-duplicate requests per calendar month from the data start (May 2024), excluding the most recent month, which is incomplete.",
+      "as_of": "2026-12-08",
+      "cached": false,
+      "timing_ms": {
+        "llm": 1455,
+        "query": 15
+      }
+    },
+    {
+      "question": "What are the 10 most common request types?",
+      "sql": "SELECT request_type, count(*) AS requests FROM requests_311 WHERE duplicate_request IS NOT TRUE GROUP BY request_type ORDER BY requests DESC LIMIT 10",
+      "chart": {
+        "type": "bar",
+        "x": "request_type",
+        "y": "requests",
+        "series": null,
+        "title": "Top 10 request types by volume"
+      },
+      "columns": [
+        "request_type",
+        "requests"
+      ],
+      "rows": [
+        [
+          "Replacement Garbage Totes Request",
+          19901
+        ],
+        [
+          "Garbage Missed Pick Up",
+          15111
+        ],
+        [
+          "Housing or Building Violations(Exterior)",
+          14889
+        ],
+        [
+          "General Parking Issue(s)",
+          11849
+        ],
+        [
+          "Pothole Issue",
+          8823
+        ],
+        [
+          "High Grass/Weeds",
+          6914
+        ]
+      ],
+      "row_count": 6,
+      "truncated": false,
+      "explanation": "Counts non-duplicate requests per request type and returns the 10 largest groups.",
+      "as_of": "2026-12-08",
+      "cached": false,
+      "timing_ms": {
+        "llm": 1154,
+        "query": 6
+      }
+    },
+    {
+      "question": "Last 30 days vs. the 30 days before: which types grew most?",
+      "sql": "WITH anchor AS (SELECT max(created_at) AS mx FROM requests_311), counts AS (SELECT request_type, count(*) FILTER (WHERE created_at > (SELECT mx FROM anchor) - INTERVAL 30 DAY) AS last_30, count(*) FILTER (WHERE created_at > (SELECT mx FROM anchor) - INTERVAL 60 DAY AND created_at <= (SELECT mx FROM anchor) - INTERVAL 30 DAY) AS prior_30 FROM requests_311 WHERE duplicate_request IS NOT TRUE GROUP BY request_type) SELECT request_type, last_30, prior_30, last_30 - prior_30 AS change FROM counts WHERE last_30 + prior_30 >= 20 ORDER BY change DESC LIMIT 15",
+      "chart": {
+        "type": "table",
+        "x": null,
+        "y": null,
+        "series": null,
+        "title": "Request types with the largest growth: last 30 days vs prior 30 days"
+      },
+      "columns": [
+        "request_type",
+        "last_30",
+        "prior_30",
+        "change"
+      ],
+      "rows": [
+        [
+          "Leaves / Lawn Debris",
+          601,
+          222,
+          379
+        ],
+        [
+          "Recycling Missed Pick Up",
+          202,
+          140,
+          62
+        ],
+        [
+          "Missed Pickup; 3 Piece Large Trash",
+          337,
+          275,
+          62
+        ],
+        [
+          "Replacement Garbage Totes Request",
+          562,
+          507,
+          55
+        ]
+      ],
+      "row_count": 4,
+      "truncated": false,
+      "explanation": "Counts non-duplicate requests per type in the 30 days ending at the newest record and the 30 days before that, ranks by the absolute change, and keeps types with at least 20 requests across both windows.",
+      "as_of": "2026-12-08",
+      "cached": false,
+      "timing_ms": {
+        "llm": 2139,
+        "query": 9
+      }
+    },
+    {
+      "question": "How many requests were filed in total?",
+      "sql": "SELECT count(*) AS requests FROM requests_311",
+      "chart": {
+        "type": "number",
+        "x": null,
+        "y": "requests",
+        "series": null,
+        "title": "Total 311 requests"
+      },
+      "columns": [
+        "requests"
+      ],
+      "rows": [
+        [
+          215992
+        ]
+      ],
+      "row_count": 1,
+      "truncated": false,
+      "explanation": "Counts every request in the dataset.",
+      "as_of": "2026-12-08",
+      "cached": false,
+      "timing_ms": {
+        "llm": 1200,
+        "query": 5
+      }
+    },
+    {
+      "question": "How many requests were open and closed each year?",
+      "sql": "SELECT year, status, count(*) AS requests FROM requests_311 GROUP BY 1, 2 ORDER BY 1, 2",
+      "chart": {
+        "type": "grouped_bar",
+        "x": "year",
+        "y": "requests",
+        "series": "status",
+        "title": "Requests by year and status"
+      },
+      "columns": [
+        "year",
+        "status",
+        "requests"
+      ],
+      "rows": [
+        [
+          "2024",
+          "Closed",
+          50000
+        ],
+        [
+          "2024",
+          "Open",
+          1200
+        ],
+        [
+          "2025",
+          "Closed",
+          90000
+        ],
+        [
+          "2025",
+          "Open",
+          3400
+        ],
+        [
+          "2026",
+          "Closed",
+          70000
+        ],
+        [
+          "2026",
+          "Open",
+          1392
+        ]
+      ],
+      "row_count": 6,
+      "truncated": false,
+      "explanation": "Counts requests per year, split by status.",
+      "as_of": "2026-12-08",
+      "cached": false,
+      "timing_ms": {
+        "llm": 1600,
+        "query": 9
+      }
+    }
+  ],
+  "errors": [
+    {
+      "error": "cannot_answer",
+      "message": "The data has no information about weather."
+    },
+    {
+      "error": "rate_limited",
+      "message": "Too many requests."
+    },
+    {
+      "error": "daily_cap_reached",
+      "message": "Daily limit reached."
+    }
+  ]
+}

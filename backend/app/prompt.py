@@ -18,7 +18,7 @@ Reply with exactly these eight fields:
 - series: the result column that splits a grouped_bar into groups, or null.
 - title: a short chart title.
 - explanation: one sentence on what the query counts or filters.
-- cannot_answer: null, or the reason the data cannot answer the question (for example the question asks about something outside the table, or about dates before the data starts). When you set it, sql must be null.
+- cannot_answer: null, or the reason the data cannot answer the question (for example the question asks about something outside the table, or about dates before the data starts). When you set it, sql must be null, and chart_type, title and explanation may be null.
 
 Set exactly one of sql and cannot_answer. Every column named in x, y and series must be a column the query returns, so alias computed columns. Give ORDER BY to results whose order matters.
 When ranking groups by a median, average or rate, leave out groups with fewer than 20 rows (HAVING count(*) >= 20) and say so in the explanation. Return at most 15 ranked rows unless the question asks for all of them.

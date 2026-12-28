@@ -361,3 +361,43 @@ def test_max_output_tokens_default_and_env(monkeypatch):
     assert Settings.from_env().max_output_tokens == 1500
     monkeypatch.setenv("MAX_OUTPUT_TOKENS", "2000")
     assert Settings.from_env().max_output_tokens == 2000
+
+
+def test_invalid_llm_answer_logs_reason_and_billed_tokens(settings, open_client, caplog):
+    from app.llm import LLMOutputError
+
+    caplog.set_level(logging.DEBUG)
+    err = LLMOutputError("invalid answer: chart_type: Input should be 'line'",
+                         usage=TokenUsage(300, 40, 8000, 0))
+    client = open_client(settings, FakeLLM([err]))
+    r = client.post("/ask", json={"question": "weather?"})
+    assert r.status_code == 503 and r.json()["error"] == "llm_unavailable"
+    [line] = _ask_lines(caplog)
+    assert line["error"] == "LLMOutputError: invalid answer: chart_type: Input should be 'line'"
+    assert line["usage"]["input_tokens"] == 300
+    assert line["usage"]["output_tokens"] == 40
+    assert line["usage"]["cache_read_input_tokens"] == 8000
+
+
+def test_refusal_with_null_chart_fields_returns_cannot_answer(settings, open_client, caplog):
+    from app.llm import LLMAnswer
+
+    caplog.set_level(logging.DEBUG)
+    refusal = LLMAnswer.model_validate({
+        "sql": None, "chart_type": None, "x": None, "y": None, "series": None,
+        "title": None, "explanation": None, "cannot_answer": "No weather data.",
+    })
+    client = open_client(settings, FakeLLM([refusal]))
+    r = client.post("/ask", json={"question": "weather?"})
+    assert r.status_code == 422
+    assert r.json() == {"error": "cannot_answer", "message": "No weather data."}
+    [line] = _ask_lines(caplog)
+    assert line["error"] == "cannot_answer: No weather data."
+
+
+def test_ok_log_line_has_no_error(make_client, caplog):
+    caplog.set_level(logging.DEBUG)
+    client, _ = make_client([answer()])
+    post(client, "q1")
+    [line] = _ask_lines(caplog)
+    assert line["error"] is None

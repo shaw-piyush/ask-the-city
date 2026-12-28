@@ -2,7 +2,25 @@
 
 Ask plain-English questions about Buffalo's 311 service requests and get a chart plus the generated SQL.
 
-Status: backend done (step 3 of 6): `/ask` API with an SQL allow-list guard, sandboxed read-only DuckDB, per-IP rate limits, a daily LLM spend cap, and precomputed answers for the 10 demo questions. Frontend next. Design decisions are in [DESIGN.md](DESIGN.md).
+Status: frontend done (step 4 of 6): a one-page React dashboard where the 10 demo questions load instantly from precomputed answers, free-text questions go to the `/ask` API, and charts work on phones. Evals and deployment are next. Design decisions are in [DESIGN.md](DESIGN.md).
+
+## Run locally
+
+Backend, from `backend/` after the data layer quickstart below. Set your own Anthropic API key in the shell; never commit it.
+
+```bash
+export ANTHROPIC_API_KEY=...
+ALLOWED_ORIGINS=http://localhost:5173 uvicorn app.main:app --port 8000
+```
+
+Frontend, from `frontend/` (Node 22 or newer):
+
+```bash
+npm ci
+VITE_API_URL=http://localhost:8000 npm run dev
+```
+
+Open http://localhost:5173. The demo questions work even without the backend.
 
 ## Data layer quickstart
 
