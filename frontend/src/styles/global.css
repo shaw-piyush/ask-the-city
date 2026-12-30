@@ -1,10 +1,22 @@
 :root {
   --text: #1a1a1a;
   --muted: #555;
-  --bg: #fff;
-  --accent: #2563eb;
-  --border: #d1d5db;
-  --surface: #f3f4f6;
+  --primary: #00338d;
+  --accent: #c60c30;
+  --accent-dark: #9f0a27;
+  --bg: #f6f8fc;
+  --card: #fff;
+  --card-border: #dde4f0;
+  --field-border: #c5d1e6;
+  --on-primary: #fff;
+  --on-primary-muted: #c9d6ef;
+  --primary-tint: #1b4ba3;
+  --primary-light: #5a7bbe;
+  --pill-text: #e4ecfa;
+  --disabled: #e5e7eb;
+  --warn-bg: #fff7e6;
+  --warn-border: #b45309;
+  --warn-text: #7c2d12;
   --space: 16px;
   line-height: 1.5;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -37,18 +49,30 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
 
 a {
-  color: var(--accent);
+  color: var(--primary);
 }
 
 .page {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 32px var(--space);
+  padding: 24px var(--space) 32px;
+}
+
+.header {
+  border-bottom: 3px solid var(--accent);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px var(--space) 24px;
 }
 
 .header h1 {
@@ -58,11 +82,28 @@ a {
 }
 
 .header p {
-  margin: 0 0 8px;
+  margin: 0;
   max-width: 65ch;
+  color: var(--on-primary-muted);
 }
 
-.header .dataset,
+.dataset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.dataset li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--primary-tint);
+  color: var(--pill-text);
+}
+
 .notice,
 .status {
   color: var(--muted);
@@ -71,7 +112,6 @@ a {
 
 .main {
   min-height: 200px;
-  margin-top: 24px;
 }
 
 .question-box {
@@ -83,12 +123,17 @@ a {
 .question-box input {
   min-width: 0;
   padding: 10px 12px;
-  border: 1px solid #6b7280;
+  border: 1px solid var(--field-border);
   border-radius: 8px;
-  background: var(--bg);
+  background: var(--card);
 }
 
-.question-box button {
+.question-box input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.ask-button {
   padding: 10px 20px;
   border: 0;
   border-radius: 8px;
@@ -97,8 +142,12 @@ a {
   font-weight: 600;
 }
 
-.question-box button:disabled {
-  background: #e5e7eb;
+.ask-button:hover:enabled {
+  background: var(--accent-dark);
+}
+
+.ask-button:disabled {
+  background: var(--disabled);
   color: var(--muted);
 }
 
@@ -123,26 +172,28 @@ a {
 
 .chip {
   padding: 4px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   border-radius: 999px;
-  background: var(--bg);
+  background: var(--card);
+  color: var(--primary);
   font-size: 0.8125rem;
 }
 
 .chip:hover:enabled {
-  background: var(--surface);
+  border-color: var(--primary-light);
 }
 
-.chip[aria-pressed="true"],
-.chip[aria-pressed="true"]:hover:enabled {
-  border-color: var(--accent);
-  background: #eff6ff;
-  color: #1d4ed8;
+.chip-selected,
+.chip-selected:hover:enabled {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .chip:disabled {
+  border-color: var(--field-border);
   color: var(--muted);
-  background: var(--surface);
+  background: var(--disabled);
 }
 
 .demo-picker {
@@ -154,9 +205,9 @@ a {
   width: 100%;
   min-height: 44px;
   padding: 8px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   border-radius: 8px;
-  background: var(--bg);
+  background: var(--card);
   color: inherit;
   font: inherit;
   font-size: 1rem;
@@ -173,7 +224,7 @@ a {
 .how-it-works {
   margin-top: 32px;
   padding-top: var(--space);
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--card-border);
   font-size: 0.875rem;
 }
 
@@ -206,6 +257,7 @@ a {
 
 .answer-title {
   margin: 0 0 var(--space);
+  color: var(--primary);
   font-size: 1.25rem;
   line-height: 1.3;
 }
@@ -213,20 +265,37 @@ a {
 .sql-toggle,
 .sql-copy {
   padding: 6px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   border-radius: 8px;
-  background: var(--bg);
+  background: var(--card);
+  color: var(--primary);
   font-size: 0.875rem;
 }
 
 .answer-panel {
   margin: var(--space) 0;
+  padding: 20px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: var(--card);
 }
 
+.answer-meta {
+  margin-bottom: 0;
+}
+
+/* Amber, so an error never reads as the red accent. */
 .answer-error {
   padding: var(--space);
-  border-left: 4px solid #b91c1c;
-  background: #fef2f2;
+  border: 0;
+  border-left: 4px solid var(--warn-border);
+  border-radius: 0;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.answer-error p {
+  margin: 0;
 }
 
 .chart-note,
@@ -248,7 +317,7 @@ a {
 .table-scroll {
   max-height: 32rem;
   overflow: auto;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--card-border);
 }
 
 .data-table {
@@ -261,13 +330,13 @@ a {
 .data-table td {
   padding: 6px 10px;
   text-align: left;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--card-border);
 }
 
 .data-table th {
   position: sticky;
   top: 0;
-  background: var(--bg);
+  background: var(--card);
 }
 
 .data-table th.num,
@@ -279,7 +348,7 @@ a {
 .sql-body pre {
   overflow-x: auto;
   padding: var(--space);
-  background: #f5f5f5;
+  background: var(--bg);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.8125rem;
   white-space: pre-wrap;
@@ -287,8 +356,17 @@ a {
 
 /* On phones a native dropdown replaces the chips, so the chart stays near the top. */
 @media (max-width: 639px) {
+  .header-inner {
+    padding-top: 20px;
+    padding-bottom: 18px;
+  }
+
   .page {
     padding-top: 20px;
+  }
+
+  .answer-panel:not(.answer-error) {
+    padding: 14px 12px;
   }
 
   .header h1 {

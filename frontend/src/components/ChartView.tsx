@@ -31,9 +31,21 @@ import DataTable from "./DataTable";
 import { textWidth, TICK_FONT_SIZE } from "./textWidth";
 import { useElementWidth } from "./useElementWidth";
 
-export const ACCENT = "#2563eb";
+export const PRIMARY = "#00338D";
 /** Categorical palette for grouped bars, in order of use. */
-export const SERIES_COLORS = ["#2563eb", "#d97706", "#059669", "#9333ea", "#db2777", "#0891b2"];
+export const SERIES_COLORS = [
+  "#00338D",
+  "#C60C30",
+  "#5A7BBE",
+  "#d97706",
+  "#059669",
+  "#9333ea",
+  "#db2777",
+  "#0891b2",
+];
+const GRID = "#E6EBF3";
+/** Legend and tooltip text; some series colors are too light to read as text. */
+const TEXT = "#1a1a1a";
 
 const VALUE_AXIS = 64;
 /** Gap between a label and its bar, plus a little slack at the outer edge. */
@@ -51,6 +63,7 @@ const TOOLTIP = {
   formatter: tooltipValue,
   wrapperStyle: { maxWidth: "min(260px, 55%)" },
   contentStyle: { whiteSpace: "normal" },
+  itemStyle: { color: TEXT },
 } as const;
 
 const TICK = { fontSize: TICK_FONT_SIZE };
@@ -64,14 +77,14 @@ function LineView({ answer }: { answer: AskResponse }) {
   return (
     <ResponsiveContainer width="100%" height={MIN_CHART_HEIGHT}>
       <LineChart data={data} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
-        <CartesianGrid stroke="#e5e7eb" vertical={false} />
+        <CartesianGrid stroke={GRID} vertical={false} />
         <XAxis dataKey="x" type="category" tick={TICK} />
         <YAxis tickFormatter={axisTick} width={VALUE_AXIS} tick={TICK} />
         <Tooltip {...TOOLTIP} />
         <Line
           dataKey="y"
           name={columnLabel(answer.chart.y ?? "")}
-          stroke={ACCENT}
+          stroke={PRIMARY}
           strokeWidth={2}
           dot={false}
           isAnimationActive={false}
@@ -117,7 +130,7 @@ function BarView({ answer }: { answer: AskResponse }) {
       {isHorizontal(data) ? (
         <ResponsiveContainer width="100%" height={horizontalHeight(data.length)}>
           <BarChart data={data} layout="vertical" margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
-            <CartesianGrid stroke="#e5e7eb" horizontal={false} />
+            <CartesianGrid stroke={GRID} horizontal={false} />
             <XAxis type="number" tickFormatter={axisTick} tick={TICK} />
             <YAxis
               type="category"
@@ -129,13 +142,13 @@ function BarView({ answer }: { answer: AskResponse }) {
               }
             />
             <Tooltip {...TOOLTIP} />
-            <Bar dataKey="y" name={name} fill={ACCENT} isAnimationActive={false} />
+            <Bar dataKey="y" name={name} fill={PRIMARY} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       ) : (
         <ResponsiveContainer width="100%" height={MIN_CHART_HEIGHT}>
           <BarChart data={data} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
-            <CartesianGrid stroke="#e5e7eb" vertical={false} />
+            <CartesianGrid stroke={GRID} vertical={false} />
             <XAxis
               type="category"
               dataKey="x"
@@ -145,7 +158,7 @@ function BarView({ answer }: { answer: AskResponse }) {
             />
             <YAxis tickFormatter={axisTick} width={VALUE_AXIS} tick={TICK} />
             <Tooltip {...TOOLTIP} />
-            <Bar dataKey="y" name={name} fill={ACCENT} isAnimationActive={false} />
+            <Bar dataKey="y" name={name} fill={PRIMARY} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       )}
@@ -158,11 +171,11 @@ function GroupedBarView({ answer }: { answer: AskResponse }) {
   return (
     <ResponsiveContainer width="100%" height={MIN_CHART_HEIGHT}>
       <BarChart data={data} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
-        <CartesianGrid stroke="#e5e7eb" vertical={false} />
+        <CartesianGrid stroke={GRID} vertical={false} />
         <XAxis type="category" dataKey="x" interval={0} tick={TICK} />
         <YAxis tickFormatter={axisTick} width={VALUE_AXIS} tick={TICK} />
         <Tooltip {...TOOLTIP} />
-        <Legend />
+        <Legend formatter={(name) => <span style={{ color: TEXT }}>{name}</span>} />
         {series.map((s, k) => (
           <Bar
             key={k}

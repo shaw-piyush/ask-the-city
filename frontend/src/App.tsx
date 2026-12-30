@@ -86,35 +86,43 @@ export default function App() {
   const selected = view && "answer" in view && view.precomputed ? view.answer : null;
 
   return (
-    <div className="page">
+    <>
       <header className="header">
-        <h1>Ask the City</h1>
-        <p>
-          Ask questions about Buffalo's 311 service requests in plain English. An LLM writes the
-          SQL; you see the chart and the query.
-        </p>
-        <p className="dataset">216K requests · May 11, 2024 – Dec 8, 2026 · Buffalo Open Data</p>
-      </header>
-      <main className="main">
-        <QuestionBox value={question} pending={pending} onChange={setQuestion} onSubmit={submit} />
-        {demos.length > 0 && (
-          <DemoChips demos={demos} selected={selected} disabled={pending} onSelect={selectDemo} />
-        )}
-        {demosFailed && <p className="notice">{DEMOS_FAILED}</p>}
-        <div className="results" aria-live="polite">
-          {pending && <p className="status">{waking ? WAKING : THINKING}</p>}
-          {view && (
-            <div className={pending ? "result dimmed" : "result"} aria-busy={pending}>
-              <AnswerPanel {...view} />
-            </div>
-          )}
+        <div className="header-inner">
+          <h1>Ask the City</h1>
+          <p>
+            Ask questions about Buffalo's 311 service requests in plain English. An LLM writes the
+            SQL; you see the chart and the query.
+          </p>
+          <ul className="dataset" aria-label="Dataset">
+            <li>216K requests</li>
+            <li>May 11, 2024 – Dec 8, 2026</li>
+            <li>Buffalo Open Data</li>
+          </ul>
         </div>
-      </main>
-      <HowItWorks />
-      <footer className="footer">
-        <a href={GITHUB_URL}>GitHub</a>
-        <a href={DATA_SOURCE_URL}>Data source</a>
-      </footer>
-    </div>
+      </header>
+      <div className="page">
+        <main className="main">
+          <QuestionBox value={question} pending={pending} onChange={setQuestion} onSubmit={submit} />
+          {demos.length > 0 && (
+            <DemoChips demos={demos} selected={selected} disabled={pending} onSelect={selectDemo} />
+          )}
+          {demosFailed && <p className="notice">{DEMOS_FAILED}</p>}
+          <div className="results" aria-live="polite">
+            {pending && <p className="status">{waking ? WAKING : THINKING}</p>}
+            {view && (
+              <div className={pending ? "result dimmed" : "result"} aria-busy={pending}>
+                <AnswerPanel {...view} />
+              </div>
+            )}
+          </div>
+        </main>
+        <HowItWorks />
+        <footer className="footer">
+          <a href={GITHUB_URL}>GitHub</a>
+          <a href={DATA_SOURCE_URL}>Data source</a>
+        </footer>
+      </div>
+    </>
   );
 }

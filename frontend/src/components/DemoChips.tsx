@@ -21,7 +21,7 @@ export default function DemoChips({ demos, selected, disabled, onSelect }: Props
           <button
             key={d.question}
             type="button"
-            className="chip"
+            className={d === selected ? "chip chip-selected" : "chip"}
             aria-pressed={d === selected}
             disabled={disabled}
             onClick={() => onSelect(d)}

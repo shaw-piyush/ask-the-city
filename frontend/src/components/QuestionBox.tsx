@@ -36,7 +36,7 @@ export default function QuestionBox({ value, pending, onChange, onSubmit }: Prop
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
-      <button type="submit" disabled={blocked}>
+      <button type="submit" className="ask-button" disabled={blocked}>
         Ask
       </button>
       <span id="question-count" className="question-count">

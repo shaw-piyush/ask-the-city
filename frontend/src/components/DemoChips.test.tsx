@@ -3,6 +3,7 @@ import type { AskResponse } from "../api";
 import fixture from "../test/fixtures/demos.sample.json";
 import userEvent from "@testing-library/user-event";
 import DemoChips, { PICKER_PLACEHOLDER } from "./DemoChips";
+import QuestionBox from "./QuestionBox";
 
 const demos = fixture.answers as AskResponse[];
 
@@ -17,6 +18,20 @@ describe("DemoChips", () => {
     );
     chips[2].click();
     expect(onSelect.mock.calls).toEqual([[demos[2]]]);
+  });
+
+  it("puts the theme classes on the selected chip and the Ask button", () => {
+    render(
+      <>
+        <QuestionBox value="How many?" pending={false} onChange={() => {}} onSubmit={() => {}} />
+        <DemoChips demos={demos} selected={demos[1]} disabled={false} onSelect={() => {}} />
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Ask" }).className).toBe("ask-button");
+    const chips = demos.map((d) => screen.getByRole("button", { name: d.question }));
+    expect(chips.map((c) => c.className)).toEqual(
+      demos.map((_, i) => (i === 1 ? "chip chip-selected" : "chip")),
+    );
   });
 
   it("disables every chip", () => {
